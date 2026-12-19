@@ -46,7 +46,7 @@ vp run fix                                            # lint, format (fix)
 
 Pull Request では以下が自動実行されます。すべて通過する必要があります。
 
-- `vp check`: lint, format, typecheck
+- `vp run check`: lint, format, typecheck
 - `vp test run`: test
 
 ### Changeset

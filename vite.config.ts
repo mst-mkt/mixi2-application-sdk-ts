@@ -5,9 +5,17 @@ export default defineConfig({
     tasks: {
       check: {
         command: 'vp check',
+        dependsOn: [
+          '@mst-mkt/mixi2-application-sdk-ts#build',
+          'mixi2-example-cloudflare-workers#generate:types',
+        ],
       },
       fix: {
         command: 'vp check --fix',
+        dependsOn: [
+          '@mst-mkt/mixi2-application-sdk-ts#build',
+          'mixi2-example-cloudflare-workers#generate:types',
+        ],
       },
       release: {
         command: 'changeset publish',
@@ -42,7 +50,7 @@ export default defineConfig({
       typeAware: true,
       typeCheck: true,
     },
-    ignorePatterns: ['**/dist/**', '**/src/gen/**', 'examples/**'],
+    ignorePatterns: ['**/dist/**', '**/src/gen/**'],
     rules: {
       'no-unused-vars': 'warn',
       'typescript/consistent-type-imports': 'warn',

@@ -14,6 +14,6 @@
 
 ## チェックリスト
 
-- [ ] `vp check`
+- [ ] `vp run check`
 - [ ] `vp test run`
 - [ ] 必要に応じて Changeset を追加 (`vp exec changeset`)
