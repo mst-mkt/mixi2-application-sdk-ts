@@ -33,19 +33,17 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@bufbuild/protobuf": "^2.16.0",
-    "@connectrpc/connect": "^2.2.0",
-    "@connectrpc/connect-node": "^2.2.0"
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.4.1",
+    "@connectrpc/connect-node": "^2.4.1"
   },
   "devDependencies": {
-    "@bufbuild/buf": "^1.75.0",
-    "@bufbuild/protobuf": "^2.16.0",
-    "@bufbuild/protoc-gen-es": "^2.16.0",
-    "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.3",
-    "@connectrpc/connect": "^2.2.0",
-    "@types/node": "^24.19.2",
-    "typescript": "^7.0.2",
+    "@bufbuild/buf": "^1.76.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
     "vite-plus": "catalog:"
   },
   "devEngines": {
