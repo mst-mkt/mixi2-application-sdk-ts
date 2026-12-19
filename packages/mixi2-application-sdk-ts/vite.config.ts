@@ -16,15 +16,6 @@ export default defineConfig({
       dev: {
         command: 'vp pack --watch',
       },
-      test: {
-        command: 'vp test run',
-      },
-      'test:watch': {
-        command: 'vp test',
-      },
-      'test:ci': {
-        command: 'vp test run --reporter=default --reporter=github-actions',
-      },
     },
   },
   test: {

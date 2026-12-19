@@ -27,8 +27,8 @@ vp install
 vp run generate    # buf generate
 vp run build       # vp pack
 vp run dev         # vp pack --watch
-vp run test        # vp test run
-vp run test:watch  # vp test
+vp test run        # test
+vp test            # test (watch)
 vp check           # (lint, format, typecheck)
 vp run fix         # vp check --fix
 ```
@@ -39,7 +39,7 @@ vp run fix         # vp check --fix
 ## Pull Request
 
 1. `main` ブランチから新しいブランチを作成する
-2. `vp check` と `vp run test` が通ることを確認する
+2. `vp check` と `vp test run` が通ることを確認する
 3. 必要に応じて Changeset を追加する
 4. Pull Request を作成する
 
@@ -48,7 +48,7 @@ vp run fix         # vp check --fix
 Pull Request では以下が自動実行されます。すべて通過する必要があります。
 
 - `vp check`: lint, format, typecheck
-- `vp run test`: test
+- `vp test run`: test
 
 ### Changeset
 

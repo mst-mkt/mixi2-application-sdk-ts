@@ -20,6 +20,9 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    projects: ['packages/*'],
+  },
   staged: {
     '*': 'vp check --fix',
   },
