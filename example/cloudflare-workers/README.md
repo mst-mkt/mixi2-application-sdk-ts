@@ -18,5 +18,5 @@ cp .dev.vars.example .dev.vars
 ## デプロイ
 
 ```bash
-pnpm deploy
+pnpm run deploy
 ```
