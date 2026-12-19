@@ -1,8 +1,12 @@
+packages:
+  - packages/*
+
 allowBuilds:
   '@bufbuild/buf': false
   esbuild: false
 
 catalog:
+  typescript: ^7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
   vite-plus: 1.11.0
 

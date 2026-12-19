@@ -1,0 +1,47 @@
+{
+  "name": "@mst-mkt/mixi2-application-sdk-ts",
+  "version": "1.0.1",
+  "description": "mixi2 Application SDK for TypeScript (Unofficial)",
+  "keywords": [
+    "mixi2"
+  ],
+  "homepage": "https://github.com/mst-mkt/mixi2-application-sdk-ts#readme",
+  "bugs": {
+    "url": "https://github.com/mst-mkt/mixi2-application-sdk-ts/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "mst-mkt",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mst-mkt/mixi2-application-sdk-ts.git",
+    "directory": "packages/mixi2-application-sdk-ts"
+  },
+  "files": [
+    "assets",
+    "dist",
+    "docs",
+    "LICENSE",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.4.1",
+    "@connectrpc/connect-node": "^2.4.1"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.76.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

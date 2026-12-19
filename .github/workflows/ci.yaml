@@ -35,4 +35,4 @@ jobs:
       - name: check (lint, format, type)
         run: vp check
       - name: test
-        run: vp run test:ci
+        run: vp run -r test:ci
