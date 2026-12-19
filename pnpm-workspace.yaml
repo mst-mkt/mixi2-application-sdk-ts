@@ -1,9 +1,12 @@
 packages:
   - packages/*
+  - examples/*
 
 allowBuilds:
   '@bufbuild/buf': false
   esbuild: false
+  sharp: false
+  workerd: false
 
 catalog:
   typescript: ^7.1.2

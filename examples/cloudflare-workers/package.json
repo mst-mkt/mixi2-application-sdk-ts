@@ -7,7 +7,7 @@
     "deploy": "cf deploy"
   },
   "dependencies": {
-    "@mst-mkt/mixi2-application-sdk-ts": "link:../.."
+    "@mst-mkt/mixi2-application-sdk-ts": "workspace:*"
   },
   "devDependencies": {
     "cf": "^1.1.0",
