@@ -1,0 +1,14 @@
+{
+  "name": "mixi2-example-vercel",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mst-mkt/mixi2-application-sdk-ts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

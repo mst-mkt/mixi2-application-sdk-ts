@@ -1,31 +1,19 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "lib": ["ES2024"],
     "module": "preserve",
     "moduleResolution": "bundler",
     "moduleDetection": "force",
-    "types": [],
+    "types": ["node"],
 
     "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
 
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
 
-    "isolatedDeclarations": true,
-    "declaration": true,
-    "declarationMap": true,
-
-    "skipLibCheck": true,
-    "noEmit": true,
-
-    "outDir": "dist",
-    "rootDir": "src"
+    "skipLibCheck": true
   },
-  "include": ["src"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": ["scripts"]
 }

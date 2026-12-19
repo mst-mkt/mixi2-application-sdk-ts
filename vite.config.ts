@@ -3,62 +3,39 @@ import { defineConfig } from 'vite-plus'
 export default defineConfig({
   run: {
     tasks: {
-      generate: {
-        command: 'buf generate',
-        cache: {
-          input: [{ auto: true }, '!src/gen/**'],
-          output: ['src/gen/**'],
-        },
-      },
-      build: {
-        command: 'vp pack',
-      },
-      dev: {
-        command: 'vp pack --watch',
-      },
       check: {
         command: 'vp check',
+        dependsOn: [
+          '@mst-mkt/mixi2-application-sdk-ts#build',
+          'mixi2-example-cloudflare-workers#generate:types',
+        ],
       },
       fix: {
         command: 'vp check --fix',
-      },
-      test: {
-        command: 'vp test run',
-      },
-      'test:watch': {
-        command: 'vp test',
-      },
-      'test:ci': {
-        command: 'vp test run --reporter=default --reporter=github-actions',
+        dependsOn: [
+          '@mst-mkt/mixi2-application-sdk-ts#build',
+          'mixi2-example-cloudflare-workers#generate:types',
+        ],
       },
       release: {
         command: 'changeset publish',
-        dependsOn: ['build'],
+        dependsOn: ['@mst-mkt/mixi2-application-sdk-ts#build'],
         cache: false,
       },
       version: {
-        command: 'changeset version && node ./scripts/sync-jsr-version.ts',
+        command: 'changeset version',
         cache: false,
       },
     },
   },
+  test: {
+    projects: ['packages/*'],
+  },
   staged: {
     '*': 'vp check --fix',
   },
-  test: {
-    include: ['src/**/*.test.ts'],
-  },
-  pack: {
-    entry: ['./src/index.ts'],
-    format: ['esm'],
-    dts: true,
-    clean: true,
-    platform: 'neutral',
-    sourcemap: true,
-    unbundle: true,
-  },
   fmt: {
-    ignorePatterns: ['dist/**', 'src/gen/**', '.changeset/**', 'CHANGELOG.md'],
+    ignorePatterns: ['**/dist/**', '**/src/gen/**', '.changeset/**', '**/CHANGELOG.md'],
     semi: false,
     singleQuote: true,
     sortImports: {},
@@ -73,7 +50,7 @@ export default defineConfig({
       typeAware: true,
       typeCheck: true,
     },
-    ignorePatterns: ['dist/**', 'src/gen/**', 'example/**'],
+    ignorePatterns: ['**/dist/**', '**/src/gen/**'],
     rules: {
       'no-unused-vars': 'warn',
       'typescript/consistent-type-imports': 'warn',

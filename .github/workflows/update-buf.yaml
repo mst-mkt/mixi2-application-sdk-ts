@@ -28,7 +28,7 @@ jobs:
             "repo": (.git_repo | sub(".*github\.com/"; "") | sub("\.git$"; "")),
             "currentTag": .tag,
             "gitRepo": .git_repo
-          }]' buf.gen.yaml)
+          }]' packages/mixi2-application-sdk-ts/buf.gen.yaml)
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           if [ "$matrix" = "[]" ]; then
             echo "has_targets=false" >> "$GITHUB_OUTPUT"
@@ -86,11 +86,11 @@ jobs:
         env:
           GIT_REPO: ${{ matrix.gitRepo }}
           LATEST_TAG: ${{ steps.latest.outputs.tag }}
-        run: yq -i '(.inputs[] | select(.git_repo == strenv(GIT_REPO))).tag = strenv(LATEST_TAG)' buf.gen.yaml
+        run: yq -i '(.inputs[] | select(.git_repo == strenv(GIT_REPO))).tag = strenv(LATEST_TAG)' packages/mixi2-application-sdk-ts/buf.gen.yaml
 
       - name: generate code
         if: steps.check.outputs.skip != 'true'
-        run: vp run generate
+        run: vp run --filter @mst-mkt/mixi2-application-sdk-ts generate
 
       - name: create pull request
         if: steps.check.outputs.skip != 'true'

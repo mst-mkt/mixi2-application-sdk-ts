@@ -237,7 +237,7 @@ Requirement を保存するたびに新しいバージョンが作成される�
 - 利用者ガイド
   - 参照
     - npm package: `node_modules/@mst-mkt/mixi2-application-sdk-ts/docs/`
-    - GitHub: https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/docs/
+    - GitHub: https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/
   - 構成
     - `getting-started.md`
     - `guides/`
@@ -249,7 +249,7 @@ Requirement を保存するたびに新しいバージョンが作成される�
     - `deployments/`
       - `deployments/vercel.md`
       - `deployments/cloudflare-workers.md`
-- 実装サンプル: https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/example
+- 実装サンプル: https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/examples
 - mixi2 Developer Platform 公式ドキュメント: https://developer.mixi.social/docs/llms-full.txt
 - Protobuf 定義: https://github.com/mixigroup/mixi2-api
 - 公式 SDK (Go): https://github.com/mixigroup/mixi2-application-sdk-go

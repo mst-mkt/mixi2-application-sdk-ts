@@ -33,6 +33,6 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: true
       - name: check (lint, format, type)
-        run: vp check
+        run: vp run check
       - name: test
-        run: vp run test:ci
+        run: vp test run
