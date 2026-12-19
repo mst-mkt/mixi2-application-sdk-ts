@@ -42,7 +42,7 @@ export default defineConfig({
       typeAware: true,
       typeCheck: true,
     },
-    ignorePatterns: ['**/dist/**', '**/src/gen/**', 'example/**'],
+    ignorePatterns: ['**/dist/**', '**/src/gen/**', 'examples/**'],
     rules: {
       'no-unused-vars': 'warn',
       'typescript/consistent-type-imports': 'warn',

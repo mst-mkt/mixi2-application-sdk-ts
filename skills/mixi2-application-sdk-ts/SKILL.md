@@ -249,7 +249,7 @@ Requirement を保存するたびに新しいバージョンが作成される�
     - `deployments/`
       - `deployments/vercel.md`
       - `deployments/cloudflare-workers.md`
-- 実装サンプル: https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/example
+- 実装サンプル: https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/examples
 - mixi2 Developer Platform 公式ドキュメント: https://developer.mixi.social/docs/llms-full.txt
 - Protobuf 定義: https://github.com/mixigroup/mixi2-api
 - 公式 SDK (Go): https://github.com/mixigroup/mixi2-application-sdk-go

@@ -171,10 +171,10 @@ await streamWatcher.watch()
 
 - **Vercel**
   - [ドキュメント: docs/deployments/vercel.md](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/deployments/vercel.md)
-  - [実装例: mixi2-example-vercel](https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/example/vercel)
+  - [実装例: mixi2-example-vercel](https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/examples/vercel)
 - **Cloudflare Workers**
   - [ドキュメント: docs/deployments/cloudflare-workers.md](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/deployments/cloudflare-workers.md)
-  - [実装例: mixi2-example-cloudflare-workers](https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/example/cloudflare-workers)
+  - [実装例: mixi2-example-cloudflare-workers](https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/examples/cloudflare-workers)
 
 ## 開発
 
