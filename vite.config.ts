@@ -23,7 +23,7 @@ export default defineConfig({
         cache: false,
       },
       version: {
-        command: 'changeset version && node ./scripts/sync-jsr-version.ts',
+        command: 'changeset version',
         cache: false,
       },
     },
