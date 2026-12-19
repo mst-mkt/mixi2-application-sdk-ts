@@ -1,4 +1,4 @@
-import { defineConfig } from 'cf/config'
+import { bindings, defineConfig } from 'cf/config'
 
 export default defineConfig({
   worker: {
@@ -6,6 +6,9 @@ export default defineConfig({
     compatibilityDate: '2026-03-09',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: 'src/index.ts',
+    env: {
+      SIGNATURE_PUBLIC_KEY: bindings.secret(),
+    },
     observability: {
       enabled: true,
     },
