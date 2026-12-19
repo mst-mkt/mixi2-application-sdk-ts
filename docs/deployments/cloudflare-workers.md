@@ -73,6 +73,8 @@ export default defineConfig({
 })
 ```
 
+API クライアントを利用する場合は、`CLIENT_ID` と `CLIENT_SECRET` も `env` に追加してください。
+
 ## 注意事項
 
 ### `syncHandling: true` が必須
