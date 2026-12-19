@@ -47,7 +47,5 @@
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
 
-  "oxc.typeAware": true,
-
-  "deno.enablePaths": ["example/deno-deploy"]
+  "oxc.typeAware": true
 }
