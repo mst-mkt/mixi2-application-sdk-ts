@@ -76,6 +76,5 @@ SDK の使用方法については、以下を確認してください。
   - [guides/events-webhook](./guides/events-webhook.md)
   - [guides/events-stream](./guides/events-stream.md)
 - デプロイ
-  - [deployments/deno-deploy](./deployments/deno-deploy.md)
   - [deployments/vercel](./deployments/vercel.md)
   - [deployments/cloudflare-workers](./deployments/cloudflare-workers.md)
