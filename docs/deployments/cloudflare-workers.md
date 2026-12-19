@@ -7,14 +7,8 @@ Cloudflare Workers へのデプロイ例です。イベントの受信には Web
 Cloudflare Workers のプロジェクトを作成します。
 
 ```bash
-pnpm create cloudflare@latest
+pnpm dlx cf init my-worker --package-manager pnpm
 ```
-
-質問には以下のように回答してください。
-
-- category: `Hello World example`
-- type: `Worker only`
-- lang: `TypeScript`
 
 ## 環境変数
 
@@ -61,16 +55,25 @@ export default {
 }
 ```
 
-### `wrangler.jsonc`
+### `cloudflare.config.ts`
 
-`nodejs_compat` フラグが必要です。[`compatibility_date`](https://developers.cloudflare.com/workers/configuration/compatibility-dates/) が古い場合、署名検証などの一部機能が動作しない可能性があるため、最新の日付を指定してください。
+`nodejs_compat` フラグが必要です。[`compatibilityDate`](https://developers.cloudflare.com/workers/configuration/compatibility-dates/) が古い場合、署名検証などの一部機能が動作しない可能性があるため、最新の日付を指定してください。
 
-```jsonc
-{
-  "compatibility_flags": ["nodejs_compat"],
-  "compatibility_date": "2026-03-14",
-}
+```typescript
+import { bindings, defineConfig } from 'cf/config'
+
+export default defineConfig({
+  worker: {
+    compatibilityFlags: ['nodejs_compat'],
+    compatibilityDate: '2026-12-16',
+    env: {
+      SIGNATURE_PUBLIC_KEY: bindings.secret(),
+    },
+  },
+})
 ```
+
+API クライアントを利用する場合は、`CLIENT_ID` と `CLIENT_SECRET` も `env` に追加してください。
 
 ## 注意事項
 
