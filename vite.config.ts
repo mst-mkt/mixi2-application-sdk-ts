@@ -74,6 +74,7 @@ export default defineConfig({
   },
   lint: {
     plugins: ['import', 'vitest'],
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     options: {
       typeAware: true,
       typeCheck: true,
@@ -82,6 +83,7 @@ export default defineConfig({
     rules: {
       'no-unused-vars': 'warn',
       'typescript/consistent-type-imports': 'warn',
+      'vite-plus/prefer-vite-plus-imports': 'error',
     },
   },
 })
