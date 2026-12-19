@@ -3,7 +3,7 @@ import { bindings, defineConfig } from 'cf/config'
 export default defineConfig({
   worker: {
     name: 'mixi2-example-cloudflare-workers',
-    compatibilityDate: '2026-03-09',
+    compatibilityDate: '2026-12-16',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: 'src/index.ts',
     env: {
