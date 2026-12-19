@@ -10,8 +10,9 @@
     "@mst-mkt/mixi2-application-sdk-ts": "workspace:*"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
     "cf": "^1.1.0",
     "typescript": "catalog:",
-    "wrangler": "^4.176.0"
+    "vite-plus": "catalog:"
   }
 }
