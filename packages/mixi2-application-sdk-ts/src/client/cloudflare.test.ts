@@ -77,6 +77,28 @@ describe('createMixi2Client (cloudflare)', () => {
     await expect(client.getStamps({})).rejects.toMatchObject({ code: Code.Unauthenticated })
   })
 
+  it('explains_local_rejection', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(null, { status: 464 }))),
+    )
+    const client = createMixi2Client({ authenticator: dummyAuthenticator })
+
+    await expect(client.getStamps({})).rejects.toThrow('deploy the Worker to call the API')
+  })
+
+  it('no_local_hint_via_cloudflare', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(new Response(null, { status: 464, headers: { 'cf-ray': 'ray' } })),
+      ),
+    )
+    const client = createMixi2Client({ authenticator: dummyAuthenticator })
+
+    await expect(client.getStamps({})).rejects.not.toThrow('local dev server')
+  })
+
   it('treats_empty_response_as_error', async () => {
     vi.stubGlobal(
       'fetch',

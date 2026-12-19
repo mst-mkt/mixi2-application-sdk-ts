@@ -1,5 +1,5 @@
 import type { Interceptor, Transport } from '@connectrpc/connect'
-import { Code, createClient } from '@connectrpc/connect'
+import { Code, ConnectError, createClient } from '@connectrpc/connect'
 import type { UniversalClientFn } from '@connectrpc/connect/protocol'
 import {
   createAsyncIterable,
@@ -32,6 +32,14 @@ const httpClient: UniversalClientFn = async (req) => {
     body,
     signal: req.signal ?? null,
   })
+
+  // ローカルでは Cloudflare のネットワーク (cf-ray) を通らず HTTP/1.1 で届くため、mixi2 Application API に 464 で拒否される
+  if (res.status === 464 && !res.headers.has('cf-ray')) {
+    throw new ConnectError(
+      'mixi2 Application API rejected the request (HTTP 464). A local dev server sends requests over HTTP/1.1; deploy the Worker to call the API',
+      Code.Unknown,
+    )
+  }
 
   const resBody = new Uint8Array(await res.arrayBuffer())
   const header = new Headers(res.headers)
