@@ -24,7 +24,7 @@ jobs:
       - name: setup vite+
         uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          node-version: '26.15.1'
+          node-version-file: .node-version
           cache: true
       - name: create release pr or publish to npm
         id: changesets
@@ -52,7 +52,7 @@ jobs:
       - name: setup vite+
         uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          node-version: '26.15.1'
+          node-version-file: .node-version
           cache: true
       - name: publish to jsr
         run: vp dlx jsr publish
