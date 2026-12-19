@@ -6,6 +6,6 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src", "./worker-configuration.d.ts"],
+  "include": ["src", "cloudflare.config.ts", ".cloudflare/types"],
   "exclude": ["node_modules"]
 }

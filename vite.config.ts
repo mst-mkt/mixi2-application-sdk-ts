@@ -58,13 +58,7 @@ export default defineConfig({
     unbundle: true,
   },
   fmt: {
-    ignorePatterns: [
-      'dist/**',
-      'src/gen/**',
-      '.changeset/**',
-      'CHANGELOG.md',
-      'worker-configuration.d.ts',
-    ],
+    ignorePatterns: ['dist/**', 'src/gen/**', '.changeset/**', 'CHANGELOG.md'],
     semi: false,
     singleQuote: true,
     sortImports: {},

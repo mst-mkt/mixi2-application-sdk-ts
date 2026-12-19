@@ -3,6 +3,7 @@ dist/
 .vercel
 .env
 .wrangler
+.cloudflare
 .dev.vars
 .direnv/
 docs/_internal

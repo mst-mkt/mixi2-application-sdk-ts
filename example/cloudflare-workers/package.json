@@ -4,14 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy"
+    "deploy": "cf deploy"
   },
   "dependencies": {
     "@mst-mkt/mixi2-application-sdk-ts": "link:../.."
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20250313.0",
+    "cf": "^1.1.0",
     "typescript": "^5.9.3",
-    "wrangler": "^4.14.0"
+    "wrangler": "^4.176.0"
   }
 }
