@@ -1,31 +1,46 @@
-import { createEventHandler, createWebhookHandler } from '@mst-mkt/mixi2-application-sdk-ts'
+import {
+  createAuthenticator,
+  createEventHandler,
+  createWebhookHandler,
+} from '@mst-mkt/mixi2-application-sdk-ts'
+import { createMixi2Client } from '@mst-mkt/mixi2-application-sdk-ts/cloudflare'
+import { env } from 'cloudflare:workers'
+
+const authenticator = createAuthenticator({
+  clientId: env.CLIENT_ID,
+  clientSecret: env.CLIENT_SECRET,
+})
+
+const client = createMixi2Client({ authenticator })
+
+const eventHandler = createEventHandler({
+  chatMessageReceived: async ({ message }) => {
+    if (message === undefined) return
+
+    await client.sendChatMessage({
+      roomId: message.roomId,
+      text: 'Hello from Cloudflare Workers',
+    })
+  },
+  postCreated: async ({ post }) => {
+    if (post === undefined) return
+
+    await client.createPost({
+      text: 'Hello from Cloudflare Workers',
+      inReplyToPostId: post.postId,
+    })
+  },
+})
+
+const webhookHandler = createWebhookHandler(
+  { signaturePublicKey: env.SIGNATURE_PUBLIC_KEY, syncHandling: true },
+  eventHandler,
+)
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  fetch: async (request: Request) => {
     if (request.method === 'GET') return new Response('OK')
 
-    const eventHandler = createEventHandler({
-      chatMessageReceived: async ({ message }) => {
-        console.log(
-          'chatMessageReceived:',
-          'Hello from Cloudflare Workers',
-          `message-id: ${message?.messageId}`,
-          `room-id: ${message?.roomId}`,
-        )
-      },
-      postCreated: async ({ post }) => {
-        console.log(
-          'postCreated:',
-          'Hello from Cloudflare Workers',
-          `post-id: ${post?.postId}`,
-          `user-id: ${post?.creatorId}`,
-        )
-      },
-    })
-
-    return createWebhookHandler(
-      { signaturePublicKey: env.SIGNATURE_PUBLIC_KEY },
-      eventHandler,
-    )(request)
+    return webhookHandler(request)
   },
 }
