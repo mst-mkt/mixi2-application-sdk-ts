@@ -16,7 +16,7 @@ cp .env.example .env
 ## 開発
 
 ```bash
-pnpm dev
+vp run dev
 ```
 
 ## デプロイ
