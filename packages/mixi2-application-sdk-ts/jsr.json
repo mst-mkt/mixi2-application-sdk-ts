@@ -4,6 +4,7 @@
     "include": ["jsr.json", "src/", "docs/", "assets/", "LICENSE", "README.md"]
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./cloudflare": "./src/cloudflare.ts"
   }
 }
