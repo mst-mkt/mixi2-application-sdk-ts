@@ -153,7 +153,7 @@ export default app
 - `signaturePublicKey` は mixi2 Developer Platform で発行された公開鍵を指定する
 - mixi2 側のタイムアウトは 3 秒。失敗時は 30 秒間隔で最大 3 回リトライされる
 - リトライで同じイベントが重複して届きうるため、アプリケーション側で冪等性を確保する
-- サーバーレス環境 (Vercel, Deno Deploy, Cloudflare Workers など) では `syncHandling: true` が必須
+- サーバーレス環境 (Vercel, Cloudflare Workers など) では `syncHandling: true` が必須
   - 省略するとレスポンス後にプロセスが終了しハンドラが中断する
   - 同期モードでは 3 秒以内に処理を完了する必要がある
 - POST 以外のリクエストには 405 を返す
@@ -248,7 +248,6 @@ Requirement を保存するたびに新しいバージョンが作成される�
       - `guides/events-stream.md`
     - `deployments/`
       - `deployments/vercel.md`
-      - `deployments/deno-deploy.md`
       - `deployments/cloudflare-workers.md`
 - 実装サンプル: https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/example
 - mixi2 Developer Platform 公式ドキュメント: https://developer.mixi.social/docs/llms-full.txt

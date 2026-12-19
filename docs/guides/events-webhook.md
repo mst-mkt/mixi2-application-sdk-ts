@@ -1,6 +1,6 @@
 # Webhook
 
-`createWebhookHandler` に署名検証用の公開鍵と[イベントハンドラー](./events.md)を渡すことで、Webhook ハンドラーを作成できます。サーバーレス環境 (Cloudflare Workers, Vercel, Deno Deploy など) に適しています。
+`createWebhookHandler` に署名検証用の公開鍵と[イベントハンドラー](./events.md)を渡すことで、Webhook ハンドラーを作成できます。サーバーレス環境 (Cloudflare Workers, Vercel など) に適しています。
 
 ## 前提
 

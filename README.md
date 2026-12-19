@@ -169,9 +169,6 @@ await streamWatcher.watch()
 
 ## デプロイ
 
-- **Deno Deploy**
-  - [ドキュメント: docs/deployments/deno-deploy.md](./docs/deployments/deno-deploy.md)
-  - [実装例: mixi2-example-deno-deploy](./example/deno-deploy)
 - **Vercel**
   - [ドキュメント: docs/deployments/vercel.md](./docs/deployments/vercel.md)
   - [実装例: mixi2-example-vercel](./example/vercel)
