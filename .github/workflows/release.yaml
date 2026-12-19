@@ -22,13 +22,13 @@ jobs:
         with:
           persist-credentials: false
       - name: setup vite+
-        uses: voidzero-dev/setup-vp@v1.21.2
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version-file: .node-version
           cache: true
       - name: create release pr or publish to npm
         id: changesets
-        uses: changesets/action@v2.1.2
+        uses: changesets/action@v2.2.0
         with:
           commit-message: 'release version'
           pr-title: 'release version'
@@ -50,7 +50,7 @@ jobs:
         with:
           persist-credentials: false
       - name: setup vite+
-        uses: voidzero-dev/setup-vp@v1.21.2
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version-file: .node-version
           cache: true
