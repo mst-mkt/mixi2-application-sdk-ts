@@ -237,7 +237,7 @@ Requirement を保存するたびに新しいバージョンが作成される�
 - 利用者ガイド
   - 参照
     - npm package: `node_modules/@mst-mkt/mixi2-application-sdk-ts/docs/`
-    - GitHub: https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/docs/
+    - GitHub: https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/
   - 構成
     - `getting-started.md`
     - `guides/`

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/logo.svg" alt="logo" width="128" />
+<img src="https://raw.githubusercontent.com/mst-mkt/mixi2-application-sdk-ts/main/packages/mixi2-application-sdk-ts/assets/logo.svg" alt="logo" width="128" />
 
 # mixi2 Application SDK for TypeScript
 
@@ -24,7 +24,7 @@ mixi2 の Application API を利用するための TypeScript SDK
 
 ### npm
 
-[![npm version](https://npmx.dev/api/registry/badge/version/@mst-mkt/mixi2-application-sdk-ts)](https://npmx.dev/package/@mst-mkt/mixi2-application-sdk-ts) [![License](https://npmx.dev/api/registry/badge/license/@mst-mkt/mixi2-application-sdk-ts)](./LICENSE) [![Install size](https://npmx.dev/api/registry/badge/size/@mst-mkt/mixi2-application-sdk-ts)](https://npmx.dev/package/@mst-mkt/mixi2-application-sdk-ts) [![Downloads](https://npmx.dev/api/registry/badge/downloads/@mst-mkt/mixi2-application-sdk-ts)](https://npmx.dev/package/@mst-mkt/mixi2-application-sdk-ts?modal=chart)
+[![npm version](https://npmx.dev/api/registry/badge/version/@mst-mkt/mixi2-application-sdk-ts)](https://npmx.dev/package/@mst-mkt/mixi2-application-sdk-ts) [![License](https://npmx.dev/api/registry/badge/license/@mst-mkt/mixi2-application-sdk-ts)](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/LICENSE) [![Install size](https://npmx.dev/api/registry/badge/size/@mst-mkt/mixi2-application-sdk-ts)](https://npmx.dev/package/@mst-mkt/mixi2-application-sdk-ts) [![Downloads](https://npmx.dev/api/registry/badge/downloads/@mst-mkt/mixi2-application-sdk-ts)](https://npmx.dev/package/@mst-mkt/mixi2-application-sdk-ts?modal=chart)
 
 ```bash
 pnpm add @mst-mkt/mixi2-application-sdk-ts
@@ -83,7 +83,7 @@ npx skills add mst-mkt/mixi2-application-sdk-ts
 - Cloudflare Workers: 実験的対応
   - `crypto.subtle`: 2023-04-28 以降 (ref: https://developers.cloudflare.com/workers/platform/changelog/#2023-04-28)
   - `node:http2`: 非対応 (ref: https://developers.cloudflare.com/workers/runtime-apis/nodejs/#supported-nodejs-apis)
-    - `node:http2` を回避して利用する方法がある (ref: [docs/deployments/cloudflare-workers](./docs/deployments/cloudflare-workers.md#api-クライアントの利用-実験的))
+    - `node:http2` を回避して利用する方法がある (ref: [docs/deployments/cloudflare-workers](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/deployments/cloudflare-workers.md#api-クライアントの利用-実験的))
 
 </details>
 
@@ -92,7 +92,7 @@ npx skills add mst-mkt/mixi2-application-sdk-ts
 
 ## 使い方
 
-詳細な使い方については [ドキュメント](./docs/getting-started.md) を参照してください。
+詳細な使い方については [ドキュメント](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/getting-started.md) を参照してください。
 
 ### API クライアント
 
@@ -111,8 +111,8 @@ const client = createMixi2Client({ authenticator })
 const { posts } = await client.getPosts({ postIdList: ['5efb4595-fe2d-4c52-b078-b85020385955'] })
 ```
 
-[API クライアントの詳細 >](./docs/guides/client.md) \
-[Plugin 固有の API の詳細 >](./docs/guides/plugin.md)
+[API クライアントの詳細 >](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/guides/client.md) \
+[Plugin 固有の API の詳細 >](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/guides/plugin.md)
 
 ### イベント処理
 
@@ -137,7 +137,7 @@ const eventHandler = createEventHandler({
 })
 ```
 
-[イベント処理の詳細 >](./docs/guides/events.md)
+[イベント処理の詳細 >](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/guides/events.md)
 
 ### Webhook
 
@@ -152,7 +152,7 @@ const webhookHandler = createWebhookHandler(
 )
 ```
 
-[Webhook の詳細 >](./docs/guides/events-webhook.md)
+[Webhook の詳細 >](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/guides/events-webhook.md)
 
 ### gRPC Stream
 
@@ -165,20 +165,20 @@ const streamWatcher = createStreamWatcher({ authenticator }, eventHandler)
 await streamWatcher.watch()
 ```
 
-[gRPC Stream の詳細 >](./docs/guides/events-stream.md)
+[gRPC Stream の詳細 >](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/guides/events-stream.md)
 
 ## デプロイ
 
 - **Vercel**
-  - [ドキュメント: docs/deployments/vercel.md](./docs/deployments/vercel.md)
-  - [実装例: mixi2-example-vercel](./example/vercel)
+  - [ドキュメント: docs/deployments/vercel.md](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/deployments/vercel.md)
+  - [実装例: mixi2-example-vercel](https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/example/vercel)
 - **Cloudflare Workers**
-  - [ドキュメント: docs/deployments/cloudflare-workers.md](./docs/deployments/cloudflare-workers.md)
-  - [実装例: mixi2-example-cloudflare-workers](./example/cloudflare-workers)
+  - [ドキュメント: docs/deployments/cloudflare-workers.md](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/deployments/cloudflare-workers.md)
+  - [実装例: mixi2-example-cloudflare-workers](https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/example/cloudflare-workers)
 
 ## 開発
 
-[CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+[CONTRIBUTING.md](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/CONTRIBUTING.md) を参照してください。
 
 ## Used by
 
@@ -188,4 +188,4 @@ await streamWatcher.watch()
 
 ## ライセンス
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/LICENSE)
