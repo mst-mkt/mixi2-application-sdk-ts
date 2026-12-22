@@ -718,6 +718,54 @@ describe('unsupported features', () => {
   })
 })
 
+describe('getUser', () => {
+  it('return user info', async () => {
+    const { adapter, client } = await setup()
+    const getUsers = vi.spyOn(client, 'getUsers').mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.GetUsersResponse',
+      users: [
+        {
+          ...TEST_USER,
+          userAvatar: {
+            $typeName: 'social.mixi.application.model.v1.UserAvatar',
+            largeImageUrl: 'https://example.com/test-avatar-large.png',
+            largeImageMimeType: 'image/png',
+            largeImageWidth: 400,
+            largeImageHeight: 400,
+            smallImageUrl: 'https://example.com/test-avatar-small.png',
+            smallImageMimeType: 'image/png',
+            smallImageWidth: 100,
+            smallImageHeight: 100,
+          },
+        },
+      ],
+    })
+
+    const user = await adapter.getUser('test-user-id')
+
+    expect(getUsers).toHaveBeenCalledExactlyOnceWith({ userIdList: ['test-user-id'] })
+    expect(user).toEqual({
+      userId: 'test-user-id',
+      userName: 'test-user-name',
+      fullName: 'Test User',
+      isBot: false,
+      avatarUrl: 'https://example.com/test-avatar-large.png',
+    })
+  })
+
+  it('return null for unknown user', async () => {
+    const { adapter, client } = await setup()
+    vi.spyOn(client, 'getUsers').mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.GetUsersResponse',
+      users: [],
+    })
+
+    const user = await adapter.getUser('test-unknown-user-id')
+
+    expect(user).toBeNull()
+  })
+})
+
 describe('fetchThread', () => {
   it('dm thread info', async () => {
     const { adapter } = await setup()

@@ -214,6 +214,20 @@ export class Mixi2Adapter implements Base {
     metadata: {},
   })
 
+  readonly getUser: NonNullable<Base['getUser']> = async (userId) => {
+    const { users } = await this.client.getUsers({ userIdList: [userId] })
+    const user = users.at(0)
+    if (user === undefined) return null
+
+    return {
+      userId: user.userId,
+      userName: user.name,
+      fullName: user.displayName,
+      isBot: false,
+      ...(user.userAvatar === undefined ? {} : { avatarUrl: user.userAvatar.largeImageUrl }),
+    }
+  }
+
   readonly startTyping: Base['startTyping'] = async () => {}
 
   readonly renderFormatted: Base['renderFormatted'] = (content) => {
