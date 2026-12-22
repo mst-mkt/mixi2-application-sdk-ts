@@ -83,7 +83,12 @@ const setup = async (config: { logger?: Logger } = {}) => {
   })
   const client = createMixi2Client({ authenticator })
   const sendChatMessage = vi.spyOn(client, 'sendChatMessage')
-  const adapter = new Mixi2Adapter({ client, signaturePublicKey: TEST_PUBLIC_KEY, ...config })
+  const adapter = new Mixi2Adapter({
+    client,
+    signaturePublicKey: TEST_PUBLIC_KEY,
+    threadTypes: ['message'],
+    ...config,
+  })
 
   const chatLogger = createTestLogger()
   const chat = new Chat({
