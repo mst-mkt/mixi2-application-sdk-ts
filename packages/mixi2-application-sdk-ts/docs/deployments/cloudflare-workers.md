@@ -14,9 +14,9 @@ pnpm dlx cf init my-worker --package-manager pnpm
 
 以下の環境変数を Secrets として設定してください。
 
-| 変数名                 | 説明                                | 必須 |
-| ---------------------- | ----------------------------------- | ---- |
-| `SIGNATURE_PUBLIC_KEY` | Webhook 署名検証用の Ed25519 公開鍵 | ✅   |
+| 変数名                 | 説明                                |
+| ---------------------- | ----------------------------------- |
+| `SIGNATURE_PUBLIC_KEY` | Webhook 署名検証用の Ed25519 公開鍵 |
 
 API クライアントを利用する場合は、以下も必要です。
 
@@ -27,28 +27,47 @@ API クライアントを利用する場合は、以下も必要です。
 
 ## 実装例
 
-fetch の引数から Request オブジェクトを受け取り、Webhook ハンドラーに渡してイベントを処理します。
+Webhook でイベントを受信し、API クライアントで返信します。
+
+> [!NOTE]
+> API クライアントは `@mst-mkt/mixi2-application-sdk-ts/cloudflare` から import します。
+> これは Cloudflare Workers が `node:http2` をサポートしていないためです。
 
 ```typescript
-import { createEventHandler, createWebhookHandler } from '@mst-mkt/mixi2-application-sdk-ts'
+import {
+  createAuthenticator,
+  createEventHandler,
+  createWebhookHandler,
+} from '@mst-mkt/mixi2-application-sdk-ts'
+import { createMixi2Client } from '@mst-mkt/mixi2-application-sdk-ts/cloudflare'
+import { env } from 'cloudflare:workers'
+
+const authenticator = createAuthenticator({
+  clientId: env.CLIENT_ID,
+  clientSecret: env.CLIENT_SECRET,
+})
+
+const client = createMixi2Client({ authenticator })
 
 const eventHandler = createEventHandler({
   chatMessageReceived: async ({ message }) => {
-    console.log('chatMessageReceived:', `message-id: ${message?.messageId}`)
-  },
-  postCreated: async ({ post }) => {
-    console.log('postCreated:', `post-id: ${post?.postId}`)
+    if (message === undefined) return
+
+    await client.sendChatMessage({
+      roomId: message.roomId,
+      text: 'Hello from Cloudflare Workers',
+    })
   },
 })
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    if (request.method === 'GET') return new Response('OK')
+const webhookHandler = createWebhookHandler(
+  { signaturePublicKey: env.SIGNATURE_PUBLIC_KEY, syncHandling: true },
+  eventHandler,
+)
 
-    const webhookHandler = createWebhookHandler(
-      { signaturePublicKey: env.SIGNATURE_PUBLIC_KEY, syncHandling: true },
-      eventHandler,
-    )
+export default {
+  fetch: async (request: Request) => {
+    if (request.method === 'GET') return new Response('OK')
 
     return webhookHandler(request)
   },
@@ -57,23 +76,20 @@ export default {
 
 ### `cloudflare.config.ts`
 
-`nodejs_compat` フラグが必要です。[`compatibilityDate`](https://developers.cloudflare.com/workers/configuration/compatibility-dates/) が古い場合、署名検証などの一部機能が動作しない可能性があるため、最新の日付を指定してください。
-
 ```typescript
 import { bindings, defineConfig } from 'cf/config'
 
 export default defineConfig({
   worker: {
-    compatibilityFlags: ['nodejs_compat'],
     compatibilityDate: '2026-12-16',
     env: {
+      CLIENT_ID: bindings.secret(),
+      CLIENT_SECRET: bindings.secret(),
       SIGNATURE_PUBLIC_KEY: bindings.secret(),
     },
   },
 })
 ```
-
-API クライアントを利用する場合は、`CLIENT_ID` と `CLIENT_SECRET` も `env` に追加してください。
 
 ## 注意事項
 
@@ -83,101 +99,34 @@ Cloudflare Workers はレスポンス返却後にプロセスが終了するた�
 
 ### API クライアントの制約
 
-Cloudflare Workers は `node:http2` をサポートしていないため、SDK デフォルトの gRPC トランスポート (`@connectrpc/connect-node`) は使用できません。API クライアントを利用する場合は、後述の [回避策](#api-クライアントの利用-実験的) を参照してください。
+API クライアントは、`@mst-mkt/mixi2-application-sdk-ts/cloudflare` の `createMixi2Client` を使用してください。
+Cloudflare Workers は `node:http2` をサポートしていないため、`@mst-mkt/mixi2-application-sdk-ts` の `createMixi2Client` は動作しません。
+
+この API クライアントには、以下の制約があります。
+
+- ローカルの開発サーバーからは API を呼び出せない
+  - ローカルでは `fetch` が Cloudflare のネットワークを経由せず、HTTP/1.1 のまま mixi2 Application API に届いて拒否される
+- API の処理中に起きたエラーは、種類と message を取得できず `Code.Unknown` になる
+  - gRPC は [呼び出しの結果を応答の trailer で返す仕様](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md#responses) だが、Cloudflare のネットワークで応答が HTTP/1.1 に変換されるときに trailer が失われる
 
 ### gRPC ストリーミングは使用不可
 
 Cloudflare Workers では gRPC ストリーミングを利用できません。イベントの受信には Webhook を使用してください。
 
-## API クライアントの利用 (実験的)
+## API クライアントが動作する仕組み
 
-> [!WARNING]
-> 以下の手法は Cloudflare の内部実装に依存しています。Cloudflare や mixi2 の仕様変更により動作しなくなる可能性があります。自己責任でご利用ください。
+mixi2 Application API は HTTP/2 で送られた gRPC だけを受け付けます。
+一方、Cloudflare Workers のランタイムは HTTP/1.1 でしか送信できず、`node:http2` も使えません。
 
-> [!IMPORTANT]
-> この方法は十分に検証されていません。予期しない動作が発生する可能性があります。
+そこで、`@mst-mkt/mixi2-application-sdk-ts/cloudflare` の API クライアントは、gRPC のリクエストを `fetch` で送信します。
+`fetch` 自体は HTTP/1.1 で送信しますが、デプロイした Worker の `fetch` は Cloudflare のネットワークを経由するため、mixi2 Application API には HTTP/2 で届きます。
 
-### 背景
-
-gRPC は HTTP/2 を必要とします。SDK デフォルトのトランスポートは `node:http2` を使用しますが、Cloudflare Workers はこのモジュールをサポートしていません。
-
-しかし、Cloudflare Workers の `fetch` は `content-type: application/grpc` を検出すると、 [Cloudflare の gRPC プロキシ](https://blog.cloudflare.com/road-to-grpc/) を経由し、オリジンへ HTTP/2 で接続します。これにより、`node:http2` なしでも gRPC リクエストを送信できます。
-
-`@connectrpc/connect` は HTTP 通信を抽象化しており、トランスポートとして `fetch` API を使用できます。これを利用して、Workers 上で動作する gRPC トランスポートを構築できます。
-
-> [!NOTE]
-> この手法は Cloudflare Workers のアウトバウンド `fetch` の挙動に依存しています。Node.js などの環境では動作しない可能性が高いです。
-
-### 実装方法
-
-`@connectrpc/connect` の gRPC トランスポートを Workers の `fetch` で動作するように構成します。
-
-```typescript
-import type { Interceptor, Transport } from '@connectrpc/connect'
-import { createFetchClient } from '@connectrpc/connect/protocol'
-import { createTransport } from '@connectrpc/connect/protocol-grpc'
-
-export function createGrpcTransport(options: {
-  baseUrl: string
-  interceptors?: Interceptor[]
-  fetch?: typeof globalThis.fetch
-}): Transport {
-  const baseFetch = options.fetch ?? fetch
-
-  // grpc-status ヘッダーが存在しない場合はデフォルト値 '0' (成功) を設定する
-  const wrappedFetch: typeof fetch = async (input, init) => {
-    const res = await baseFetch(input, init)
-
-    if (!res.headers.has('grpc-status')) {
-      const headers = new Headers(res.headers)
-      headers.set('grpc-status', '0')
-
-      return new Response(res.body, {
-        status: res.status,
-        statusText: res.statusText,
-        headers,
-      })
-    }
-
-    return res
-  }
-
-  return createTransport({
-    httpClient: createFetchClient(wrappedFetch),
-    baseUrl: options.baseUrl,
-    useBinaryFormat: true,
-    interceptors: options.interceptors ?? [],
-    acceptCompression: [],
-    sendCompression: null,
-    readMaxBytes: 0xffffffff,
-    writeMaxBytes: 0xffffffff,
-    compressMinBytes: 1024,
-  })
-}
+```mermaid
+flowchart LR
+  worker["Worker"] -- HTTP/1.1 --> network["Cloudflare のネットワーク"] -- HTTP/2 --> api["mixi2 Application API"]
 ```
 
-### 使用例
+Cloudflare のネットワークは、オリジンが HTTP/2 に対応していれば、HTTP/2 で接続します。
+gRPC のメッセージはリクエストの body に入っているので、HTTP/2 に変換されても、そのまま mixi2 Application API に届きます。
 
-`createMixi2Client` の `createTransport` オプションに上記の `createGrpcTransport` を渡します。SDK が認証用の interceptor を自動的に注入します。
-
-```typescript
-import { createAuthenticator, createMixi2Client } from '@mst-mkt/mixi2-application-sdk-ts'
-
-import { createGrpcTransport } from './transport'
-
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const authenticator = createAuthenticator({
-      clientId: env.CLIENT_ID,
-      clientSecret: env.CLIENT_SECRET,
-    })
-
-    const client = createMixi2Client({
-      authenticator,
-      createTransport: createGrpcTransport,
-    })
-
-    // client を使用して API を呼び出す
-  },
-}
-```
+この挙動は [workerd のメンテナの発言](https://github.com/cloudflare/workerd/issues/6455#issuecomment-4150474480) と実際の動作で確認しています。

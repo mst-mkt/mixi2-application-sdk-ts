@@ -28,6 +28,11 @@ Plugin はコミュニティに要求する **パーミッション** と受信�
 mixi2 Application API を呼び出すためのクライアント。
 内部では gRPC を用いて API サーバーと通信する。デフォルトの transport は `@connectrpc/connect-node` の `createGrpcTransport` が使われるが、必要に応じてカスタム transport を渡すこともできる。
 
+デフォルトの transport は `node:http2` に依存するため、`node:http2` が使えない Cloudflare Workers では動作しない。
+Cloudflare Workers では、gRPC を `fetch` で送る `createMixi2Client` を `@mst-mkt/mixi2-application-sdk-ts/cloudflare` から import する。
+ローカルの開発サーバーからは API を呼び出せず、API の処理中に起きたエラーは `Code.Unknown` になる。
+詳細は `docs/deployments/cloudflare-workers.md` を参照。
+
 ```ts
 import { createAuthenticator, createMixi2Client } from '@mst-mkt/mixi2-application-sdk-ts'
 

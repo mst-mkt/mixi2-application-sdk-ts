@@ -29,6 +29,9 @@ const authenticator = createAuthenticator({
 const client = createMixi2Client({ authenticator })
 ```
 
+> [!NOTE]
+> Cloudflare Workers では、`createMixi2Client` を `@mst-mkt/mixi2-application-sdk-ts/cloudflare` から import してください。設定項目は `createTransport` を除いて同じです。制約は [Cloudflare Workers](../deployments/cloudflare-workers.md#api-クライアントの制約) を参照してください。
+
 ### `createAuthenticator` の設定項目
 
 `createAuthenticator` は `AuthConfig` を受け取ります。
