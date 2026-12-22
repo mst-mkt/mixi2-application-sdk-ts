@@ -131,7 +131,7 @@ export class Mixi2Adapter implements Base {
         userId: message.creatorId,
         userName: issuer?.name ?? message.creatorId,
         fullName: issuer?.displayName ?? '',
-        isBot: 'unknown',
+        isBot: false,
         isMe: false,
       },
       metadata: {
