@@ -17,9 +17,7 @@ export type Mixi2RawMessage = {
   readonly issuer?: User | undefined
 }
 
-/** Options for the mixi2 adapter */
-export type Mixi2AdapterConfig = {
-  readonly client: Mixi2Client
+type BaseConfig = {
   /** Public key for verifying webhook signatures */
   readonly signaturePublicKey: string
   /** Kinds of conversation the adapter handles */
@@ -29,3 +27,16 @@ export type Mixi2AdapterConfig = {
   /** Logger (defaults to the logger of the Chat instance) */
   readonly logger?: Logger
 }
+
+/** Options for `Mixi2Adapter` */
+export type Mixi2AdapterOptions = BaseConfig & {
+  readonly client: Mixi2Client
+}
+
+/** Options for `createMixi2Adapter`, taking either a client or credentials */
+export type Mixi2AdapterConfig =
+  | Mixi2AdapterOptions
+  | (BaseConfig & {
+      readonly clientId: string
+      readonly clientSecret: string
+    })

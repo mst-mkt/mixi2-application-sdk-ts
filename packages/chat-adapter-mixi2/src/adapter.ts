@@ -4,7 +4,7 @@ import type { Adapter, ChatInstance, Logger } from 'chat'
 import { ChatError, ConsoleLogger, Message, NotImplementedError } from 'chat'
 
 import { Mixi2FormatConverter } from './format-converter'
-import type { Mixi2AdapterConfig, Mixi2RawMessage, Mixi2ThreadId } from './types'
+import type { Mixi2AdapterOptions, Mixi2RawMessage, Mixi2ThreadId } from './types'
 import { countCodePoints, hasFiles, timestampToDate } from './utils'
 
 const ADAPTER_NAME = 'mixi2'
@@ -24,7 +24,7 @@ export class Mixi2Adapter implements Base {
   private logger: Logger
   private chat: ChatInstance | null = null
 
-  constructor(config: Mixi2AdapterConfig) {
+  constructor(config: Mixi2AdapterOptions) {
     this.client = config.client
     this.signaturePublicKey = config.signaturePublicKey
     this.userName = config.userName ?? 'mixi2-bot'
