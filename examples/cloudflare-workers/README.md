@@ -2,10 +2,11 @@
 
 [Cloudflare Workers](https://workers.cloudflare.com) 向けの実装例です。
 
-Webhook でイベントを受信し、ログを出力します。
+Webhook でイベントを受信し、API クライアントで返信します。
 
 > [!NOTE]
-> `createMixi2Client` は `node:http2` に依存しているため、Cloudflare Workers では使用できません。
+> API クライアントは `@mst-mkt/mixi2-application-sdk-ts/cloudflare` から import します。
+> ローカルの開発サーバー (`cf dev`) からは mixi2 Application API を呼び出せないため、API クライアントの動作確認にはデプロイが必要です。
 
 ## セットアップ
 

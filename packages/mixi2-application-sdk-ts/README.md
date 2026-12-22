@@ -80,10 +80,19 @@ npx skills add mst-mkt/mixi2-application-sdk-ts
 - Bun: 0.5.7 以降
   - `crypto.subtle`: 0.5.7 以降 (ref: https://bun.sh/blog/bun-v0.5.7#changelog)
   - `node:http2`: 1.0.13 以降 (ref: https://bun.sh/blog/bun-v1.0.13#http2-client-support)
-- Cloudflare Workers: 実験的対応
+- Cloudflare Workers
   - `crypto.subtle`: 2023-04-28 以降 (ref: https://developers.cloudflare.com/workers/platform/changelog/#2023-04-28)
   - `node:http2`: 非対応 (ref: https://developers.cloudflare.com/workers/runtime-apis/nodejs/#supported-nodejs-apis)
-    - `node:http2` を回避して利用する方法がある (ref: [docs/deployments/cloudflare-workers](https://github.com/mst-mkt/mixi2-application-sdk-ts/blob/main/packages/mixi2-application-sdk-ts/docs/deployments/cloudflare-workers.md#api-クライアントの利用-実験的))
+    - 代わりに `fetch` のリクエストを Cloudflare のネットワークで HTTP/2 に変換させて gRPC を送っている
+      - mixi2 Application API は HTTP/2 の gRPC しか受け付けない
+        - 前段の AWS ALB は HTTP/1.1 のリクエストを `464` で拒否する (ref: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html#http-464-issues)
+      - Cloudflare Workers のランタイム (workerd) は HTTP/1.1 でしか送信できない (ref: https://github.com/cloudflare/workerd/issues/6455#issuecomment-4150474480)
+      - デプロイした Worker の `fetch` は Cloudflare のネットワークを経由し、HTTP/2 で mixi2 Application API に届く
+        - Cloudflare のネットワークは、HTTP/2 に対応したオリジンに HTTP/2 で接続する
+        - gRPC のメッセージは body に入っていて、HTTP/2 に変換されても body の中身は変わらない
+        - workerd のメンテナの発言と実際の動作で確認している (ref: https://github.com/cloudflare/workerd/issues/6455#issuecomment-4150474480)
+      - 応答の trailer は Cloudflare のネットワークで HTTP/1.1 に変換されるときに失われるので、trailer で返るエラーの詳細は取得できない (ref: https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md#responses)
+      - ローカルの開発サーバーの `fetch` は Cloudflare のネットワークを経由しないので、HTTP/1.1 のまま届いて `464` で拒否される
 
 </details>
 

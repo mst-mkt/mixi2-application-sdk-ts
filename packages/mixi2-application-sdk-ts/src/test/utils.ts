@@ -1,4 +1,6 @@
+import type { DescMessage, MessageInitShape } from '@bufbuild/protobuf'
 import { create, toBinary } from '@bufbuild/protobuf'
+import { encodeEnvelope } from '@connectrpc/connect/protocol'
 
 import type { EventHandler } from '../event/types'
 import type { EventType } from '../gen/social/mixi/application/const/v1/event_type_pb'
@@ -72,6 +74,25 @@ export const createSignedRequest = async (
       'x-mixi2-application-event-signature': signature,
       'x-mixi2-application-event-timestamp': timestamp,
     },
+  })
+}
+
+// grpc helpers
+
+export const encodeGrpcMessage = <Desc extends DescMessage>(
+  schema: Desc,
+  message: MessageInitShape<Desc>,
+): Uint8Array<ArrayBuffer> => {
+  return encodeEnvelope(0, toBinary(schema, create(schema, message)))
+}
+
+export const createGrpcResponse = <Desc extends DescMessage>(
+  schema: Desc,
+  message: MessageInitShape<Desc>,
+): Response => {
+  return new Response(encodeGrpcMessage(schema, message), {
+    status: 200,
+    headers: { 'content-type': 'application/grpc' },
   })
 }
 
