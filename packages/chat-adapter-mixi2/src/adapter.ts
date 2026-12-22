@@ -96,6 +96,8 @@ export class Mixi2Adapter implements Base {
 
   readonly isDM: NonNullable<Base['isDM']> = () => true
 
+  readonly getChannelVisibility: NonNullable<Base['getChannelVisibility']> = () => 'private'
+
   readonly handleWebhook: Base['handleWebhook'] = async (request, options) => {
     const chat = this.chat
     if (chat === null) {
@@ -210,7 +212,8 @@ export class Mixi2Adapter implements Base {
   readonly fetchThread: Base['fetchThread'] = async (threadId) => ({
     id: threadId,
     channelId: this.channelIdFromThreadId(threadId),
-    isDM: true,
+    channelVisibility: this.getChannelVisibility(threadId),
+    isDM: this.isDM(threadId),
     metadata: {},
   })
 

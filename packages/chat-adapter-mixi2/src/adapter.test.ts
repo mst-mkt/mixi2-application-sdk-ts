@@ -175,6 +175,14 @@ describe('thread id', () => {
 
     expect(isDM).toBe(true)
   })
+
+  it('always private', async () => {
+    const { adapter } = await setup()
+
+    const visibility = adapter.getChannelVisibility(TEST_THREAD_ID)
+
+    expect(visibility).toBe('private')
+  })
 })
 
 describe('handleWebhook', () => {
@@ -775,6 +783,7 @@ describe('fetchThread', () => {
     expect(thread).toEqual({
       id: TEST_THREAD_ID,
       channelId: TEST_THREAD_ID,
+      channelVisibility: 'private',
       isDM: true,
       metadata: {},
     })
