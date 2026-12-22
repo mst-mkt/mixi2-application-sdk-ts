@@ -235,6 +235,9 @@ importers:
         specifier: workspace:^
         version: link:../mixi2-application-sdk-ts
     devDependencies:
+      '@chat-adapter/state-memory':
+        specifier: ^4.49.0
+        version: 4.49.0(supports-color@10.2.2)(zod@4.6.6)
       chat:
         specifier: ^4.49.0
         version: 4.49.0(supports-color@10.2.2)(zod@4.6.6)
@@ -421,6 +424,10 @@ packages:
 
   '@chat-adapter/catalog@4.49.0':
     resolution: {integrity: sha512-YGKiOb9MQRq4sT6IUm9faAsjTO2Aj8SYJb76eXbLUDWvHzOD4R8XA5n3Ve70gaBAA+tLksMuB7qRGNXMl4vB4g==}
+    engines: {node: '>=20'}
+
+  '@chat-adapter/state-memory@4.49.0':
+    resolution: {integrity: sha512-Wx4dKleclpZzOCvCtlxmWc2AUsj4eIkDFtS+jKDCjz5Ca6i7UjivjnTCNEhHV6eGdI/xJk+qDsh+JgM3OwTwew==}
     engines: {node: '>=20'}
 
   '@clack/core@1.5.1':
@@ -2433,6 +2440,16 @@ snapshots:
       yaml: 2.9.1
 
   '@chat-adapter/catalog@4.49.0': {}
+
+  '@chat-adapter/state-memory@4.49.0(supports-color@10.2.2)(zod@4.6.6)':
+    dependencies:
+      chat: 4.49.0(supports-color@10.2.2)(zod@4.6.6)
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - ai
+      - supports-color
+      - workflow
+      - zod
 
   '@clack/core@1.5.1':
     dependencies:

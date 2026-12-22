@@ -38,6 +38,7 @@
     "@mst-mkt/mixi2-application-sdk-ts": "workspace:^"
   },
   "devDependencies": {
+    "@chat-adapter/state-memory": "^4.49.0",
     "chat": "^4.49.0",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

@@ -1,0 +1,426 @@
+import { createMemoryState } from '@chat-adapter/state-memory'
+import type { ChatMessage, EventHandler, User } from '@mst-mkt/mixi2-application-sdk-ts'
+import {
+  createAuthenticator,
+  createMixi2Client,
+  createWebhookHandler,
+  EventType,
+  UserAccessLevel,
+  UserVisibility,
+} from '@mst-mkt/mixi2-application-sdk-ts'
+import type { Logger } from 'chat'
+import { Chat, NotImplementedError } from 'chat'
+import { describe, expect, it, vi } from 'vite-plus/test'
+
+import { Mixi2Adapter } from './adapter'
+
+type Event = Parameters<EventHandler['handle']>[0]
+
+vi.mock(import('@mst-mkt/mixi2-application-sdk-ts'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  createWebhookHandler: vi.fn<typeof createWebhookHandler>(
+    () => async () => new Response(null, { status: 204 }),
+  ),
+}))
+
+const TEST_PUBLIC_KEY = 'test-public-key'
+const TEST_ROOM_ID = 'test-room-id'
+const TEST_THREAD_ID = `mixi2:message:${TEST_ROOM_ID}`
+
+const TEST_MESSAGE = {
+  $typeName: 'social.mixi.application.model.v1.ChatMessage',
+  roomId: TEST_ROOM_ID,
+  messageId: 'test-message-id',
+  creatorId: 'test-user-id',
+  text: 'test message',
+  createdAt: { $typeName: 'google.protobuf.Timestamp', seconds: 1_700_000_000n, nanos: 0 },
+  mediaList: [],
+} satisfies ChatMessage
+
+const TEST_USER = {
+  $typeName: 'social.mixi.application.model.v1.User',
+  userId: 'test-user-id',
+  isDisabled: false,
+  name: 'test-user-name',
+  displayName: 'Test User',
+  profile: '',
+  visibility: UserVisibility.VISIBLE,
+  accessLevel: UserAccessLevel.PUBLIC,
+} satisfies User
+
+const TEST_MESSAGE_EVENT = {
+  $typeName: 'social.mixi.application.model.v1.Event',
+  eventId: 'test-event-id',
+  eventType: EventType.CHAT_MESSAGE_RECEIVED,
+  body: {
+    case: 'chatMessageReceivedEvent',
+    value: {
+      $typeName: 'social.mixi.application.model.v1.ChatMessageReceivedEvent',
+      eventReasonList: [],
+      message: TEST_MESSAGE,
+      issuer: TEST_USER,
+    },
+  },
+} satisfies Event
+
+const createTestLogger = () => {
+  const error = vi.fn<Logger['error']>()
+  const logger: Logger = {
+    child: () => logger,
+    debug: () => {},
+    info: () => {},
+    warn: () => {},
+    error,
+  }
+
+  return { logger, error }
+}
+
+const setup = async (config: { logger?: Logger } = {}) => {
+  const authenticator = createAuthenticator({
+    clientId: 'test-client-id',
+    clientSecret: 'test-client-secret',
+  })
+  const client = createMixi2Client({ authenticator })
+  const sendChatMessage = vi.spyOn(client, 'sendChatMessage')
+  const adapter = new Mixi2Adapter({ client, signaturePublicKey: TEST_PUBLIC_KEY, ...config })
+
+  const chatLogger = createTestLogger()
+  const chat = new Chat({
+    userName: 'test-bot',
+    adapters: { mixi2: adapter },
+    state: createMemoryState(),
+    logger: chatLogger.logger,
+  })
+  const processMessage = vi.spyOn(chat, 'processMessage').mockResolvedValue(undefined)
+  await chat.initialize()
+
+  return { adapter, chatLogger, processMessage, sendChatMessage }
+}
+
+const receive = async (adapter: Mixi2Adapter, event?: Event) => {
+  const options = { waitUntil: () => {} }
+  const response = await adapter.handleWebhook(new Request('http://localhost/'), options)
+
+  const [config, handler] = vi.mocked(createWebhookHandler).mock.lastCall ?? []
+  if (config === undefined || handler === undefined) {
+    throw new Error('createWebhookHandler was not called')
+  }
+  if (event !== undefined) {
+    await handler.handle(event)
+  }
+
+  return { config, options, response }
+}
+
+describe('thread id', () => {
+  it('encode room id', async () => {
+    const { adapter } = await setup()
+
+    const threadId = adapter.encodeThreadId({ type: 'message', roomId: TEST_ROOM_ID })
+
+    expect(threadId).toBe(TEST_THREAD_ID)
+  })
+
+  it('decode room id', async () => {
+    const { adapter } = await setup()
+
+    const decoded = adapter.decodeThreadId(TEST_THREAD_ID)
+
+    expect(decoded).toEqual({ type: 'message', roomId: TEST_ROOM_ID })
+  })
+
+  it.each([
+    ['other adapter', `slack:message:${TEST_ROOM_ID}`],
+    ['unknown type', `mixi2:unknown:${TEST_ROOM_ID}`],
+    ['missing room id', 'mixi2:message:'],
+  ])('reject %s', async (_, threadId) => {
+    const { adapter } = await setup()
+
+    const decode = () => adapter.decodeThreadId(threadId)
+
+    expect(decode).toThrow('Invalid mixi2 thread ID')
+  })
+
+  it('always dm', async () => {
+    const { adapter } = await setup()
+
+    const isDM = adapter.isDM(TEST_THREAD_ID)
+
+    expect(isDM).toBe(true)
+  })
+})
+
+describe('handleWebhook', () => {
+  it('verify with public key', async () => {
+    const { adapter } = await setup()
+
+    const { config } = await receive(adapter)
+
+    expect(config.signaturePublicKey).toBe(TEST_PUBLIC_KEY)
+  })
+
+  it('sync handling', async () => {
+    const { adapter } = await setup()
+
+    const { config } = await receive(adapter)
+
+    expect(config.syncHandling).toBe(true)
+  })
+
+  it('return sdk response', async () => {
+    const { adapter } = await setup()
+    vi.mocked(createWebhookHandler).mockReturnValueOnce(
+      async () => new Response(null, { status: 401 }),
+    )
+
+    const { response } = await receive(adapter)
+
+    expect(response.status).toBe(401)
+  })
+
+  it('dispatch message to room thread', async () => {
+    const { adapter, processMessage } = await setup()
+
+    await receive(adapter, TEST_MESSAGE_EVENT)
+
+    const [, threadId, message] = processMessage.mock.calls.at(0) ?? []
+    expect(processMessage).toHaveBeenCalledOnce()
+    expect(threadId).toBe(TEST_THREAD_ID)
+    expect(message).toMatchObject({ id: 'test-message-id', text: 'test message' })
+  })
+
+  it('forward options', async () => {
+    const { adapter, processMessage } = await setup()
+
+    const { options } = await receive(adapter, TEST_MESSAGE_EVENT)
+
+    const [, , , forwardedOptions] = processMessage.mock.calls.at(0) ?? []
+    expect(forwardedOptions).toBe(options)
+  })
+
+  it('ignore event without message', async () => {
+    const { adapter, processMessage } = await setup()
+    const event = {
+      ...TEST_MESSAGE_EVENT,
+      body: {
+        case: 'chatMessageReceivedEvent',
+        value: {
+          $typeName: 'social.mixi.application.model.v1.ChatMessageReceivedEvent',
+          eventReasonList: [],
+        },
+      },
+    } satisfies Event
+
+    await receive(adapter, event)
+
+    expect(processMessage).not.toHaveBeenCalled()
+  })
+
+  it('ignore post created event', async () => {
+    const { adapter, processMessage } = await setup()
+    const event = {
+      ...TEST_MESSAGE_EVENT,
+      eventType: EventType.POST_CREATED,
+      body: {
+        case: 'postCreatedEvent',
+        value: {
+          $typeName: 'social.mixi.application.model.v1.PostCreatedEvent',
+          eventReasonList: [],
+        },
+      },
+    } satisfies Event
+
+    await receive(adapter, event)
+
+    expect(processMessage).not.toHaveBeenCalled()
+  })
+
+  it('log sdk error with chat logger', async () => {
+    const { adapter, chatLogger } = await setup()
+    const { config } = await receive(adapter)
+
+    config.onError?.(new Error('test sdk error'))
+
+    expect(chatLogger.error).toHaveBeenCalledOnce()
+  })
+
+  it('log sdk error with configured logger', async () => {
+    const configuredLogger = createTestLogger()
+    const { adapter, chatLogger } = await setup({ logger: configuredLogger.logger })
+    const { config } = await receive(adapter)
+
+    config.onError?.(new Error('test sdk error'))
+
+    expect(configuredLogger.error).toHaveBeenCalledOnce()
+    expect(chatLogger.error).not.toHaveBeenCalled()
+  })
+})
+
+describe('parseMessage', () => {
+  it('convert chat message', async () => {
+    const { adapter } = await setup()
+
+    const parsed = adapter.parseMessage({ message: TEST_MESSAGE, issuer: TEST_USER })
+
+    expect(parsed).toMatchObject({
+      id: 'test-message-id',
+      threadId: TEST_THREAD_ID,
+      text: 'test message',
+      raw: { message: TEST_MESSAGE, issuer: TEST_USER },
+      author: {
+        userId: 'test-user-id',
+        userName: 'test-user-name',
+        fullName: 'Test User',
+        isBot: 'unknown',
+        isMe: false,
+      },
+      metadata: { dateSent: new Date(1_700_000_000_000), edited: false },
+      attachments: [],
+    })
+  })
+
+  it('fallback without issuer', async () => {
+    const { adapter } = await setup()
+
+    const parsed = adapter.parseMessage({ message: TEST_MESSAGE })
+
+    expect(parsed.author).toMatchObject({ userName: 'test-user-id', fullName: '' })
+  })
+
+  it('keep markdown symbols', async () => {
+    const { adapter } = await setup()
+    const message = { ...TEST_MESSAGE, text: '**test** _message_' } satisfies ChatMessage
+
+    const parsed = adapter.parseMessage({ message })
+
+    expect(parsed.text).toBe('**test** _message_')
+  })
+})
+
+describe('postMessage', () => {
+  it('send text to room', async () => {
+    const { adapter, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+      message: TEST_MESSAGE,
+    })
+
+    await adapter.postMessage(TEST_THREAD_ID, 'test message')
+
+    expect(sendChatMessage).toHaveBeenCalledExactlyOnceWith({
+      roomId: TEST_ROOM_ID,
+      text: 'test message',
+    })
+  })
+
+  it('return sent message', async () => {
+    const { adapter, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+      message: TEST_MESSAGE,
+    })
+
+    const result = await adapter.postMessage(TEST_THREAD_ID, 'test message')
+
+    expect(result).toEqual({
+      id: 'test-message-id',
+      threadId: TEST_THREAD_ID,
+      raw: { message: TEST_MESSAGE },
+    })
+  })
+
+  it('send markdown as plain text', async () => {
+    const { adapter, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+      message: TEST_MESSAGE,
+    })
+
+    await adapter.postMessage(TEST_THREAD_ID, { markdown: '**test** _message_' })
+
+    expect(sendChatMessage).toHaveBeenCalledExactlyOnceWith({
+      roomId: TEST_ROOM_ID,
+      text: 'test message',
+    })
+  })
+
+  it('fail without returned message', async () => {
+    const { adapter, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+    })
+
+    const posting = adapter.postMessage(TEST_THREAD_ID, 'test message')
+
+    await expect(posting).rejects.toThrow('returned no message')
+  })
+
+  it('reject invalid thread id', async () => {
+    const { adapter, sendChatMessage } = await setup()
+
+    const posting = adapter.postMessage(`slack:message:${TEST_ROOM_ID}`, 'test message')
+
+    await expect(posting).rejects.toThrow('Invalid mixi2 thread ID')
+    expect(sendChatMessage).not.toHaveBeenCalled()
+  })
+})
+
+describe('unsupported features', () => {
+  it.each([
+    [
+      'editMessage',
+      (adapter: Mixi2Adapter) =>
+        adapter.editMessage(TEST_THREAD_ID, 'test-message-id', 'test message'),
+    ],
+    [
+      'deleteMessage',
+      (adapter: Mixi2Adapter) => adapter.deleteMessage(TEST_THREAD_ID, 'test-message-id'),
+    ],
+    [
+      'addReaction',
+      (adapter: Mixi2Adapter) => adapter.addReaction(TEST_THREAD_ID, 'test-message-id', 'heart'),
+    ],
+    [
+      'removeReaction',
+      (adapter: Mixi2Adapter) => adapter.removeReaction(TEST_THREAD_ID, 'test-message-id', 'heart'),
+    ],
+  ])('%s not implemented', async (_, call) => {
+    const { adapter } = await setup()
+
+    const calling = call(adapter)
+
+    await expect(calling).rejects.toBeInstanceOf(NotImplementedError)
+  })
+
+  it('fetchMessages returns empty', async () => {
+    const { adapter } = await setup()
+
+    const result = await adapter.fetchMessages(TEST_THREAD_ID)
+
+    expect(result).toEqual({ messages: [] })
+  })
+
+  it('startTyping does nothing', async () => {
+    const { adapter } = await setup()
+
+    const typing = adapter.startTyping(TEST_THREAD_ID)
+
+    await expect(typing).resolves.toBeUndefined()
+  })
+})
+
+describe('fetchThread', () => {
+  it('dm thread info', async () => {
+    const { adapter } = await setup()
+
+    const thread = await adapter.fetchThread(TEST_THREAD_ID)
+
+    expect(thread).toEqual({
+      id: TEST_THREAD_ID,
+      channelId: TEST_THREAD_ID,
+      isDM: true,
+      metadata: {},
+    })
+  })
+})
