@@ -390,6 +390,15 @@ describe('postMessage', () => {
     await expect(posting).rejects.toBeInstanceOf(NotImplementedError)
     expect(sendChatMessage).not.toHaveBeenCalled()
   })
+
+  it('reject empty text', async () => {
+    const { adapter, sendChatMessage } = await setup()
+
+    const posting = adapter.postMessage(TEST_THREAD_ID, ' \n ')
+
+    await expect(posting).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
+    expect(sendChatMessage).not.toHaveBeenCalled()
+  })
 })
 
 describe('unsupported features', () => {

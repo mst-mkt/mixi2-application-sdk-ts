@@ -1,7 +1,7 @@
 import type { Mixi2Client } from '@mst-mkt/mixi2-application-sdk-ts'
 import { createEventHandler, createWebhookHandler } from '@mst-mkt/mixi2-application-sdk-ts'
 import type { Adapter, ChatInstance, Logger } from 'chat'
-import { ConsoleLogger, Message, NotImplementedError } from 'chat'
+import { ChatError, ConsoleLogger, Message, NotImplementedError } from 'chat'
 
 import { Mixi2FormatConverter } from './format-converter'
 import type { Mixi2AdapterConfig, Mixi2RawMessage, Mixi2ThreadId } from './types'
@@ -112,6 +112,9 @@ export class Mixi2Adapter implements Base {
     }
 
     const text = this.converter.renderPostable(message)
+    if (text.trim() === '') {
+      throw new ChatError('mixi2 cannot send a message with empty text', 'VALIDATION_ERROR')
+    }
 
     const response = await this.client.sendChatMessage({ roomId, text })
     if (response.message === undefined) {
