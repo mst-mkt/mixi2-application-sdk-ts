@@ -5,6 +5,7 @@ export default defineConfig({
     tasks: {
       build: {
         command: 'vp pack',
+        dependsOn: [{ task: 'build', from: 'dependencies' }],
       },
       dev: {
         command: 'vp pack --watch',
