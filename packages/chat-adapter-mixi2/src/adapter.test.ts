@@ -13,6 +13,7 @@ import { Chat, NotImplementedError } from 'chat'
 import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { Mixi2Adapter } from './adapter'
+import type { WatchStream } from './types'
 
 type Event = Parameters<EventHandler['handle']>[0]
 
@@ -76,18 +77,21 @@ const createTestLogger = () => {
   return { logger, error }
 }
 
-const setup = async (config: { logger?: Logger } = {}) => {
+const setup = async (config: { logger?: Logger; watchStream?: WatchStream } = {}) => {
   const authenticator = createAuthenticator({
     clientId: 'test-client-id',
     clientSecret: 'test-client-secret',
   })
   const client = createMixi2Client({ authenticator })
   const sendChatMessage = vi.spyOn(client, 'sendChatMessage')
+  const { watchStream, ...options } = config
   const adapter = new Mixi2Adapter({
     client,
-    signaturePublicKey: TEST_PUBLIC_KEY,
     threadTypes: ['message'],
-    ...config,
+    ...options,
+    ...(watchStream === undefined
+      ? { mode: 'webhook', signaturePublicKey: TEST_PUBLIC_KEY }
+      : { mode: 'stream', watchStream }),
   })
 
   const chatLogger = createTestLogger()
@@ -100,7 +104,7 @@ const setup = async (config: { logger?: Logger } = {}) => {
   const processMessage = vi.spyOn(chat, 'processMessage').mockResolvedValue(undefined)
   await chat.initialize()
 
-  return { adapter, chatLogger, processMessage, sendChatMessage }
+  return { adapter, chat, chatLogger, processMessage, sendChatMessage }
 }
 
 const receive = async (adapter: Mixi2Adapter, event?: Event) => {
@@ -259,6 +263,76 @@ describe('handleWebhook', () => {
 
     expect(configuredLogger.error).toHaveBeenCalledOnce()
     expect(chatLogger.error).not.toHaveBeenCalled()
+  })
+})
+
+describe('stream', () => {
+  it('start on initialize', async () => {
+    const watchStream = vi.fn<WatchStream>(async () => {})
+
+    await setup({ watchStream })
+
+    expect(watchStream).toHaveBeenCalledOnce()
+  })
+
+  it('ignore repeated initialize', async () => {
+    const watchStream = vi.fn<WatchStream>(async () => {})
+    const { adapter, chat } = await setup({ watchStream })
+
+    await adapter.initialize(chat)
+
+    expect(watchStream).toHaveBeenCalledOnce()
+  })
+
+  it('dispatch message to room thread', async () => {
+    const watchStream = vi.fn<WatchStream>(async () => {})
+    const { processMessage } = await setup({ watchStream })
+    const [handler] = watchStream.mock.lastCall ?? []
+
+    await handler?.handle(TEST_MESSAGE_EVENT)
+
+    const [, threadId, message] = processMessage.mock.calls.at(0) ?? []
+    expect(processMessage).toHaveBeenCalledOnce()
+    expect(threadId).toBe(TEST_THREAD_ID)
+    expect(message).toMatchObject({ id: 'test-message-id', text: 'test message' })
+  })
+
+  it('log sdk error with chat logger', async () => {
+    const watchStream = vi.fn<WatchStream>(async () => {})
+    const { chatLogger } = await setup({ watchStream })
+    const [, options] = watchStream.mock.lastCall ?? []
+
+    options?.onError(new Error('test sdk error'))
+
+    expect(chatLogger.error).toHaveBeenCalledOnce()
+  })
+
+  it('stop on disconnect', async () => {
+    const watchStream = vi.fn<WatchStream>(async () => {})
+    const { adapter } = await setup({ watchStream })
+    const [, options] = watchStream.mock.lastCall ?? []
+
+    await adapter.disconnect()
+
+    expect(options?.signal.aborted).toBe(true)
+  })
+
+  it('log stream failure', async () => {
+    const watchStream = vi.fn<WatchStream>(() => Promise.reject(new Error('test stream failure')))
+    const { adapter, chatLogger } = await setup({ watchStream })
+
+    await adapter.disconnect()
+
+    expect(chatLogger.error).toHaveBeenCalledWith('mixi2 event stream stopped', expect.any(Error))
+  })
+
+  it('reject webhook', async () => {
+    const watchStream = vi.fn<WatchStream>(async () => {})
+    const { adapter } = await setup({ watchStream })
+
+    const handling = adapter.handleWebhook(new Request('http://localhost/'))
+
+    await expect(handling).rejects.toThrow('not by webhook')
   })
 })
 

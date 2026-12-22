@@ -1,10 +1,10 @@
-import type { Mixi2Client } from '@mst-mkt/mixi2-application-sdk-ts'
+import type { EventHandler, Mixi2Client, OnErrorHandler } from '@mst-mkt/mixi2-application-sdk-ts'
 import { createEventHandler, createWebhookHandler } from '@mst-mkt/mixi2-application-sdk-ts'
-import type { Adapter, ChatInstance, Logger } from 'chat'
+import type { Adapter, ChatInstance, Logger, WebhookOptions } from 'chat'
 import { ChatError, ConsoleLogger, Message, NotImplementedError } from 'chat'
 
 import { Mixi2FormatConverter } from './format-converter'
-import type { Mixi2AdapterOptions, Mixi2RawMessage, Mixi2ThreadId } from './types'
+import type { Mixi2AdapterOptions, Mixi2RawMessage, Mixi2ThreadId, WatchStream } from './types'
 import { countCodePoints, hasFiles, timestampToDate } from './utils'
 
 const ADAPTER_NAME = 'mixi2'
@@ -18,15 +18,24 @@ export class Mixi2Adapter implements Base {
   readonly userName: string
 
   private readonly client: Mixi2Client
-  private readonly signaturePublicKey: string
+  private readonly receiver:
+    | { readonly mode: 'webhook'; readonly signaturePublicKey: string }
+    | { readonly mode: 'stream'; readonly watchStream: WatchStream }
   private readonly converter = new Mixi2FormatConverter()
   private readonly customLogger: Logger | undefined
   private logger: Logger
   private chat: ChatInstance | null = null
+  private eventStream: {
+    readonly controller: AbortController
+    readonly watching: Promise<void>
+  } | null = null
 
   constructor(config: Mixi2AdapterOptions) {
     this.client = config.client
-    this.signaturePublicKey = config.signaturePublicKey
+    this.receiver =
+      config.mode === 'stream'
+        ? { mode: 'stream', watchStream: config.watchStream }
+        : { mode: 'webhook', signaturePublicKey: config.signaturePublicKey }
     this.userName = config.userName ?? 'mixi2-bot'
     this.customLogger = config.logger
     this.logger = config.logger ?? new ConsoleLogger('info', ADAPTER_NAME)
@@ -35,6 +44,23 @@ export class Mixi2Adapter implements Base {
   readonly initialize: Base['initialize'] = async (chat) => {
     this.chat = chat
     this.logger = this.customLogger ?? chat.getLogger(ADAPTER_NAME)
+
+    if (this.receiver.mode === 'stream' && this.eventStream === null) {
+      const controller = new AbortController()
+      const watching = this.receiver
+        .watchStream(this.createChatEventHandler(chat), {
+          signal: controller.signal,
+          onError: this.logEventError,
+        })
+        .catch((error: unknown) => this.logger.error('mixi2 event stream stopped', error))
+      this.eventStream = { controller, watching }
+    }
+  }
+
+  readonly disconnect: NonNullable<Base['disconnect']> = async () => {
+    this.eventStream?.controller.abort()
+    await this.eventStream?.watching
+    this.eventStream = null
   }
 
   readonly encodeThreadId: Base['encodeThreadId'] = ({ type, roomId }) => {
@@ -59,23 +85,17 @@ export class Mixi2Adapter implements Base {
     if (chat === null) {
       throw new Error('mixi2 adapter is not initialized')
     }
-
-    const eventHandler = createEventHandler({
-      chatMessageReceived: ({ message, issuer }) => {
-        if (message === undefined) return
-
-        const parsed = this.parseMessage({ message, issuer })
-        chat.processMessage(this, parsed.threadId, parsed, options).catch(() => undefined)
-      },
-    })
+    if (this.receiver.mode !== 'webhook') {
+      throw new Error('mixi2 adapter receives events over the stream, not by webhook')
+    }
 
     const webhookHandler = createWebhookHandler(
       {
-        signaturePublicKey: this.signaturePublicKey,
+        signaturePublicKey: this.receiver.signaturePublicKey,
         syncHandling: true,
-        onError: (error) => this.logger.error('Failed to handle mixi2 event', error),
+        onError: this.logEventError,
       },
-      eventHandler,
+      this.createChatEventHandler(chat, options),
     )
 
     return webhookHandler(request)
@@ -166,5 +186,23 @@ export class Mixi2Adapter implements Base {
 
   readonly renderFormatted: Base['renderFormatted'] = (content) => {
     return this.converter.fromAst(content)
+  }
+
+  private readonly createChatEventHandler = (
+    chat: ChatInstance,
+    options?: WebhookOptions,
+  ): EventHandler => {
+    return createEventHandler({
+      chatMessageReceived: ({ message, issuer }) => {
+        if (message === undefined) return
+
+        const parsed = this.parseMessage({ message, issuer })
+        chat.processMessage(this, parsed.threadId, parsed, options).catch(() => undefined)
+      },
+    })
+  }
+
+  private readonly logEventError: OnErrorHandler = (error) => {
+    this.logger.error('mixi2 event handling failed', error)
   }
 }

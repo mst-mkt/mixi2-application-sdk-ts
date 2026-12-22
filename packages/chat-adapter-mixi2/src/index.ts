@@ -6,7 +6,7 @@
  * @module
  */
 
-import { createMixi2Client } from '@mst-mkt/mixi2-application-sdk-ts'
+import { createMixi2Client, createStreamWatcher } from '@mst-mkt/mixi2-application-sdk-ts'
 
 import type { Mixi2Adapter } from './adapter'
 import { createAdapter } from './factory'
@@ -18,5 +18,5 @@ export type { Mixi2AdapterConfig, Mixi2RawMessage, Mixi2ThreadId, Mixi2ThreadTyp
 
 /** Create a mixi2 adapter for Chat SDK */
 export const createMixi2Adapter = (config: Mixi2AdapterConfig): Mixi2Adapter => {
-  return createAdapter(config, createMixi2Client)
+  return createAdapter(config, { createClient: createMixi2Client, createStreamWatcher })
 }
