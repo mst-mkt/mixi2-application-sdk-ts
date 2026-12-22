@@ -9,7 +9,7 @@ import {
   UserAccessLevel,
   UserVisibility,
 } from '@mst-mkt/mixi2-application-sdk-ts'
-import type { AdapterPostableMessage, FileUpload, Logger } from 'chat'
+import type { AdapterPostableMessage, FileUpload, Logger, StreamChunk } from 'chat'
 import { Chat, NotImplementedError } from 'chat'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
@@ -642,6 +642,28 @@ describe('postMessage', () => {
     await adapter.postMessage(TEST_THREAD_ID, '🧶'.repeat(1000))
 
     expect(sendChatMessage).toHaveBeenCalledOnce()
+  })
+})
+
+describe('stream', () => {
+  it('send streamed text as one message', async () => {
+    const { chat, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+      message: TEST_MESSAGE,
+    })
+    const textStream = (async function* () {
+      yield 'test '
+      yield { type: 'task_update', id: 'test-task-id', title: 'test task', status: 'complete' }
+      yield { type: 'markdown_text', text: '**message**' }
+    })() satisfies AsyncIterable<string | StreamChunk>
+
+    await chat.thread(TEST_THREAD_ID).post(textStream)
+
+    expect(sendChatMessage).toHaveBeenCalledExactlyOnceWith({
+      roomId: TEST_ROOM_ID,
+      text: 'test message',
+    })
   })
 })
 

@@ -16,6 +16,7 @@ import {
   getAttachments,
   getFiles,
   mediaToAttachments,
+  streamChunkToText,
   timestampToDate,
 } from './utils'
 
@@ -177,6 +178,13 @@ export class Mixi2Adapter implements Base {
     }
 
     return this.sendChatMessage(threadId, { roomId, mediaId })
+  }
+
+  readonly stream: NonNullable<Base['stream']> = async (threadId, textStream) => {
+    const chunks = await Array.fromAsync(textStream)
+    const markdown = chunks.map(streamChunkToText).join('')
+
+    return this.postMessage(threadId, { markdown })
   }
 
   readonly editMessage: Base['editMessage'] = async () => {

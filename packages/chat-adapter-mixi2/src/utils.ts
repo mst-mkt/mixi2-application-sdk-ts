@@ -1,5 +1,5 @@
 import type { Media } from '@mst-mkt/mixi2-application-sdk-ts'
-import type { AdapterPostableMessage, Attachment, FileUpload } from 'chat'
+import type { AdapterPostableMessage, Attachment, FileUpload, StreamChunk } from 'chat'
 
 type Timestamp = {
   readonly seconds: bigint
@@ -49,6 +49,12 @@ export const getFiles = (message: AdapterPostableMessage): FileUpload[] => {
 export const getAttachments = (message: AdapterPostableMessage): Attachment[] => {
   if (typeof message === 'string' || !('attachments' in message)) return []
   return message.attachments ?? []
+}
+
+export const streamChunkToText = (chunk: string | StreamChunk): string => {
+  if (typeof chunk === 'string') return chunk
+  if (chunk.type === 'markdown_text') return chunk.text
+  return ''
 }
 
 export const countCodePoints = (text: string): number => {

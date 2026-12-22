@@ -1,7 +1,15 @@
-import type { Attachment, FileUpload, PostableMarkdown } from 'chat'
+import type { Attachment, FileUpload, PostableMarkdown, StreamChunk } from 'chat'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
-import { countCodePoints, getAttachments, getFiles, sleep, timestampToDate, toBytes } from './utils'
+import {
+  countCodePoints,
+  getAttachments,
+  getFiles,
+  sleep,
+  streamChunkToText,
+  timestampToDate,
+  toBytes,
+} from './utils'
 
 const TEST_FILE = {
   data: new Uint8Array([1, 2, 3]),
@@ -101,6 +109,25 @@ describe('getAttachments', () => {
 
     expect(attachments).toEqual([])
   })
+})
+
+describe('streamChunkToText', () => {
+  it.each([
+    ['plain text', 'test message', 'test message'],
+    ['markdown text', { type: 'markdown_text', text: 'test message' }, 'test message'],
+    [
+      'task update',
+      { type: 'task_update', id: 'test-task-id', title: 'test task', status: 'complete' },
+      '',
+    ],
+  ] satisfies [string, string | StreamChunk, string][])(
+    'take text from %s',
+    (_, chunk, expected) => {
+      const text = streamChunkToText(chunk)
+
+      expect(text).toBe(expected)
+    },
+  )
 })
 
 describe('toBytes', () => {
