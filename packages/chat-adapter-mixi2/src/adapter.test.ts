@@ -496,6 +496,21 @@ describe('postMessage', () => {
   })
 })
 
+describe('history', () => {
+  it('keep sent message', async () => {
+    const { chat, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+      message: TEST_MESSAGE,
+    })
+
+    await chat.thread(TEST_THREAD_ID).post('test message')
+
+    const { messages } = await chat.history.thread.list(TEST_THREAD_ID)
+    expect(messages).toMatchObject([{ id: 'test-message-id' }])
+  })
+})
+
 describe('unsupported features', () => {
   it.each([
     [
@@ -521,14 +536,6 @@ describe('unsupported features', () => {
     const calling = call(adapter)
 
     await expect(calling).rejects.toBeInstanceOf(NotImplementedError)
-  })
-
-  it('fetchMessages returns empty', async () => {
-    const { adapter } = await setup()
-
-    const result = await adapter.fetchMessages(TEST_THREAD_ID)
-
-    expect(result).toEqual({ messages: [] })
   })
 
   it('startTyping does nothing', async () => {

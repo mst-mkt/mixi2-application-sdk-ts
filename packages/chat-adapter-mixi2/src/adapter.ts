@@ -16,6 +16,7 @@ type Base = Adapter<Mixi2ThreadId, Mixi2RawMessage>
 export class Mixi2Adapter implements Base {
   readonly name: string = ADAPTER_NAME
   readonly userName: string
+  readonly persistThreadHistory: boolean = true
 
   private readonly client: Mixi2Client
   private readonly receiver:
