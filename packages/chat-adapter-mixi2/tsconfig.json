@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024", "ES2026.Array", "DOM"],
+    "lib": ["ES2024", "ESNext.Array", "DOM"],
     "module": "preserve",
     "moduleDetection": "force",
     "types": [],
