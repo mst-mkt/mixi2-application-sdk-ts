@@ -30,6 +30,7 @@ export const createAdapter = (
     return new Mixi2Adapter({
       ...options,
       client: runtime.createClient({ authenticator }),
+      authenticator,
       watchStream,
     })
   }
@@ -39,5 +40,9 @@ export const createAdapter = (
   const { clientId, clientSecret, ...options } = config
   const authenticator = createAuthenticator({ clientId, clientSecret })
 
-  return new Mixi2Adapter({ ...options, client: runtime.createClient({ authenticator }) })
+  return new Mixi2Adapter({
+    ...options,
+    client: runtime.createClient({ authenticator }),
+    authenticator,
+  })
 }

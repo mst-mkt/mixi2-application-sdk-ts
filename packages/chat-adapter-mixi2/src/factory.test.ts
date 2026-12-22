@@ -41,14 +41,17 @@ const createTestClient = () => {
     },
   })
 
-  return { client, sendChatMessage }
+  return { authenticator, client, sendChatMessage }
 }
 
 describe('createAdapter', () => {
   it('use given client', async () => {
-    const { client, sendChatMessage } = createTestClient()
+    const { authenticator, client, sendChatMessage } = createTestClient()
     const createClient = vi.fn<(config: { authenticator: unknown }) => Mixi2Client>()
-    const adapter = createAdapter({ ...TEST_WEBHOOK_CONFIG, client }, { createClient })
+    const adapter = createAdapter(
+      { ...TEST_WEBHOOK_CONFIG, client, authenticator },
+      { createClient },
+    )
 
     await adapter.postMessage('mixi2:message:test-room-id', 'test message')
 

@@ -1,6 +1,18 @@
+import type { Attachment, FileUpload, PostableMarkdown } from 'chat'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
-import { countCodePoints, timestampToDate } from './utils'
+import { countCodePoints, getAttachments, getFiles, sleep, timestampToDate, toBytes } from './utils'
+
+const TEST_FILE = {
+  data: new Uint8Array([1, 2, 3]),
+  filename: 'test.png',
+  mimeType: 'image/png',
+} satisfies FileUpload
+
+const TEST_ATTACHMENT = {
+  type: 'image',
+  url: 'https://example.com/test.png',
+} satisfies Attachment
 
 describe('timestampToDate', () => {
   afterEach(() => {
@@ -47,5 +59,77 @@ describe('countCodePoints', () => {
     const count = countCodePoints(text)
 
     expect(count).toBe(5)
+  })
+})
+
+describe('getFiles', () => {
+  it('return files', () => {
+    const message = { markdown: 'test message', files: [TEST_FILE] } satisfies PostableMarkdown
+
+    const files = getFiles(message)
+
+    expect(files).toEqual([TEST_FILE])
+  })
+
+  it.each([
+    ['plain text', 'test message'],
+    ['message without files', { markdown: 'test message' }],
+  ])('return empty for %s', (_, message) => {
+    const files = getFiles(message)
+
+    expect(files).toEqual([])
+  })
+})
+
+describe('getAttachments', () => {
+  it('return attachments', () => {
+    const message = {
+      markdown: 'test message',
+      attachments: [TEST_ATTACHMENT],
+    } satisfies PostableMarkdown
+
+    const attachments = getAttachments(message)
+
+    expect(attachments).toEqual([TEST_ATTACHMENT])
+  })
+
+  it.each([
+    ['plain text', 'test message'],
+    ['message without attachments', { markdown: 'test message' }],
+  ])('return empty for %s', (_, message) => {
+    const attachments = getAttachments(message)
+
+    expect(attachments).toEqual([])
+  })
+})
+
+describe('toBytes', () => {
+  it.each([
+    ['uint8 array', new Uint8Array([1, 2, 3])],
+    ['array buffer', new Uint8Array([1, 2, 3]).buffer],
+    ['blob', new Blob([new Uint8Array([1, 2, 3])])],
+  ])('convert %s', async (_, data) => {
+    const bytes = await toBytes(data)
+
+    expect(bytes).toEqual(new Uint8Array([1, 2, 3]))
+  })
+})
+
+describe('sleep', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('resolve after delay', async () => {
+    vi.useFakeTimers()
+    const resolved = vi.fn<() => void>()
+    void sleep(1000).then(resolved)
+
+    await vi.advanceTimersByTimeAsync(999)
+    const resolvedBeforeDelay = resolved.mock.calls.length > 0
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(resolvedBeforeDelay).toBe(false)
+    expect(resolved).toHaveBeenCalledOnce()
   })
 })

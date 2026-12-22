@@ -1,11 +1,23 @@
-import type { EventHandler, Mixi2Client, OnErrorHandler } from '@mst-mkt/mixi2-application-sdk-ts'
+import type {
+  Authenticator,
+  EventHandler,
+  Mixi2Client,
+  OnErrorHandler,
+} from '@mst-mkt/mixi2-application-sdk-ts'
 import { createEventHandler, createWebhookHandler } from '@mst-mkt/mixi2-application-sdk-ts'
-import type { Adapter, ChatInstance, Logger, WebhookOptions } from 'chat'
+import type { Adapter, ChatInstance, Logger, RawMessage, WebhookOptions } from 'chat'
 import { ChatError, ConsoleLogger, Message, NotImplementedError } from 'chat'
 
 import { Mixi2FormatConverter } from './format-converter'
+import { uploadMedia } from './media'
 import type { Mixi2AdapterOptions, Mixi2RawMessage, Mixi2ThreadId, WatchStream } from './types'
-import { countCodePoints, hasFiles, mediaToAttachments, timestampToDate } from './utils'
+import {
+  countCodePoints,
+  getAttachments,
+  getFiles,
+  mediaToAttachments,
+  timestampToDate,
+} from './utils'
 
 const ADAPTER_NAME = 'mixi2'
 const MAX_MESSAGE_LENGTH = 1000
@@ -19,6 +31,7 @@ export class Mixi2Adapter implements Base {
   readonly persistThreadHistory: boolean = true
 
   private readonly client: Mixi2Client
+  private readonly authenticator: Authenticator
   private readonly receiver:
     | { readonly mode: 'webhook'; readonly signaturePublicKey: string }
     | { readonly mode: 'stream'; readonly watchStream: WatchStream }
@@ -33,6 +46,7 @@ export class Mixi2Adapter implements Base {
 
   constructor(config: Mixi2AdapterOptions) {
     this.client = config.client
+    this.authenticator = config.authenticator
     this.receiver =
       config.mode === 'stream'
         ? { mode: 'stream', watchStream: config.watchStream }
@@ -129,12 +143,21 @@ export class Mixi2Adapter implements Base {
 
   readonly postMessage: Base['postMessage'] = async (threadId, message) => {
     const { roomId } = this.decodeThreadId(threadId)
-    if (hasFiles(message)) {
-      throw new NotImplementedError('mixi2 adapter does not support sending files yet', 'files')
+    if (getAttachments(message).length > 0) {
+      throw new NotImplementedError(
+        'mixi2 adapter does not support attachments, use files',
+        'attachments',
+      )
+    }
+    const files = getFiles(message)
+    if (files.length > 1) {
+      throw new ChatError('mixi2 can send only one file per message', 'VALIDATION_ERROR')
     }
 
+    const file = files.at(0)
     const text = this.converter.renderPostable(message)
-    if (text.trim() === '') {
+    const hasText = text.trim() !== ''
+    if (file === undefined && !hasText) {
       throw new ChatError('mixi2 cannot send a message with empty text', 'VALIDATION_ERROR')
     }
     if (countCodePoints(text) > MAX_MESSAGE_LENGTH) {
@@ -144,16 +167,16 @@ export class Mixi2Adapter implements Base {
       )
     }
 
-    const response = await this.client.sendChatMessage({ roomId, text })
-    if (response.message === undefined) {
-      throw new Error('mixi2 API returned no message for SendChatMessage')
+    if (file === undefined) {
+      return this.sendChatMessage(threadId, { roomId, text })
     }
 
-    return {
-      id: response.message.messageId,
-      threadId,
-      raw: { message: response.message },
+    const mediaId = await uploadMedia(this.client, this.authenticator, file)
+    if (hasText) {
+      await this.sendChatMessage(threadId, { roomId, text })
     }
+
+    return this.sendChatMessage(threadId, { roomId, mediaId })
   }
 
   readonly editMessage: Base['editMessage'] = async () => {
@@ -205,5 +228,17 @@ export class Mixi2Adapter implements Base {
 
   private readonly logEventError: OnErrorHandler = (error) => {
     this.logger.error('mixi2 event handling failed', error)
+  }
+
+  private readonly sendChatMessage = async (
+    threadId: string,
+    request: Parameters<Mixi2Client['sendChatMessage']>[0],
+  ): Promise<RawMessage<Mixi2RawMessage>> => {
+    const { message } = await this.client.sendChatMessage(request)
+    if (message === undefined) {
+      throw new Error('mixi2 API returned no message for SendChatMessage')
+    }
+
+    return { id: message.messageId, threadId, raw: { message } }
   }
 }

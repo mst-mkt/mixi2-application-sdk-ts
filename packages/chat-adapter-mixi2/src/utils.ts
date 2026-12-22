@@ -1,5 +1,5 @@
 import type { Media } from '@mst-mkt/mixi2-application-sdk-ts'
-import type { AdapterPostableMessage, Attachment } from 'chat'
+import type { AdapterPostableMessage, Attachment, FileUpload } from 'chat'
 
 type Timestamp = {
   readonly seconds: bigint
@@ -41,15 +41,25 @@ export const mediaToAttachments = (media: Media): Attachment[] => {
   return []
 }
 
-export const hasFiles = (message: AdapterPostableMessage): boolean => {
-  if (typeof message === 'string') return false
+export const getFiles = (message: AdapterPostableMessage): FileUpload[] => {
+  if (typeof message === 'string' || !('files' in message)) return []
+  return message.files ?? []
+}
 
-  const files = 'files' in message ? (message.files ?? []) : []
-  const attachments = 'attachments' in message ? (message.attachments ?? []) : []
-
-  return files.length > 0 || attachments.length > 0
+export const getAttachments = (message: AdapterPostableMessage): Attachment[] => {
+  if (typeof message === 'string' || !('attachments' in message)) return []
+  return message.attachments ?? []
 }
 
 export const countCodePoints = (text: string): number => {
   return Array.from(text).length
+}
+
+export const toBytes = async (data: FileUpload['data']): Promise<Uint8Array<ArrayBuffer>> => {
+  const buffer = data instanceof Blob ? await data.arrayBuffer() : data
+  return new Uint8Array(buffer)
+}
+
+export const sleep = (ms: number): Promise<void> => {
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }

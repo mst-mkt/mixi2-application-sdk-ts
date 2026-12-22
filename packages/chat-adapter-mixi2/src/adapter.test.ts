@@ -9,11 +9,12 @@ import {
   UserAccessLevel,
   UserVisibility,
 } from '@mst-mkt/mixi2-application-sdk-ts'
-import type { Logger } from 'chat'
+import type { AdapterPostableMessage, FileUpload, Logger } from 'chat'
 import { Chat, NotImplementedError } from 'chat'
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { Mixi2Adapter } from './adapter'
+import { uploadMedia } from './media'
 import type { WatchStream } from './types'
 
 type Event = Parameters<EventHandler['handle']>[0]
@@ -23,6 +24,10 @@ vi.mock(import('@mst-mkt/mixi2-application-sdk-ts'), async (importOriginal) => (
   createWebhookHandler: vi.fn<typeof createWebhookHandler>(
     () => async () => new Response(null, { status: 204 }),
   ),
+}))
+
+vi.mock(import('./media'), () => ({
+  uploadMedia: vi.fn<typeof uploadMedia>(async () => 'test-media-id'),
 }))
 
 const TEST_PUBLIC_KEY = 'test-public-key'
@@ -49,6 +54,12 @@ const TEST_USER = {
   visibility: UserVisibility.VISIBLE,
   accessLevel: UserAccessLevel.PUBLIC,
 } satisfies User
+
+const TEST_FILE = {
+  data: new Uint8Array([1, 2, 3]),
+  filename: 'test.png',
+  mimeType: 'image/png',
+} satisfies FileUpload
 
 const TEST_MESSAGE_EVENT = {
   $typeName: 'social.mixi.application.model.v1.Event',
@@ -88,6 +99,7 @@ const setup = async (config: { logger?: Logger; watchStream?: WatchStream } = {}
   const { watchStream, ...options } = config
   const adapter = new Mixi2Adapter({
     client,
+    authenticator,
     threadTypes: ['message'],
     ...options,
     ...(watchStream === undefined
@@ -105,7 +117,7 @@ const setup = async (config: { logger?: Logger; watchStream?: WatchStream } = {}
   const processMessage = vi.spyOn(chat, 'processMessage').mockResolvedValue(undefined)
   await chat.initialize()
 
-  return { adapter, chat, chatLogger, processMessage, sendChatMessage }
+  return { adapter, authenticator, chat, chatLogger, client, processMessage, sendChatMessage }
 }
 
 const receive = async (adapter: Mixi2Adapter, event?: Event) => {
@@ -122,6 +134,10 @@ const receive = async (adapter: Mixi2Adapter, event?: Event) => {
 
   return { config, options, response }
 }
+
+beforeEach(() => {
+  vi.clearAllMocks()
+})
 
 describe('thread id', () => {
   it('encode room id', async () => {
@@ -515,24 +531,86 @@ describe('postMessage', () => {
     expect(sendChatMessage).not.toHaveBeenCalled()
   })
 
-  it.each([
-    [
-      'files',
-      { markdown: 'test message', files: [{ data: new Uint8Array(), filename: 'test.png' }] },
-    ],
-    [
-      'attachments',
-      {
-        markdown: 'test message',
-        attachments: [{ type: 'image' as const, url: 'https://example.com/test.png' }],
-      },
-    ],
-  ])('reject %s', async (_, message) => {
+  it('reject attachments', async () => {
     const { adapter, sendChatMessage } = await setup()
+    const message = {
+      markdown: 'test message',
+      attachments: [{ type: 'image', url: 'https://example.com/test.png' }],
+    } satisfies AdapterPostableMessage
 
     const posting = adapter.postMessage(TEST_THREAD_ID, message)
 
     await expect(posting).rejects.toBeInstanceOf(NotImplementedError)
+    expect(sendChatMessage).not.toHaveBeenCalled()
+  })
+
+  it('send text and file separately', async () => {
+    const { adapter, authenticator, client, sendChatMessage } = await setup()
+    const mediaMessage = {
+      ...TEST_MESSAGE,
+      messageId: 'test-media-message-id',
+    } satisfies ChatMessage
+    sendChatMessage
+      .mockResolvedValueOnce({
+        $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+        message: TEST_MESSAGE,
+      })
+      .mockResolvedValueOnce({
+        $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+        message: mediaMessage,
+      })
+
+    const result = await adapter.postMessage(TEST_THREAD_ID, {
+      markdown: 'test message',
+      files: [TEST_FILE],
+    })
+
+    expect(uploadMedia).toHaveBeenCalledExactlyOnceWith(client, authenticator, TEST_FILE)
+    expect(sendChatMessage.mock.calls).toEqual([
+      [{ roomId: TEST_ROOM_ID, text: 'test message' }],
+      [{ roomId: TEST_ROOM_ID, mediaId: 'test-media-id' }],
+    ])
+    expect(result.id).toBe('test-media-message-id')
+  })
+
+  it('send file without text', async () => {
+    const { adapter, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+      message: TEST_MESSAGE,
+    })
+
+    await adapter.postMessage(TEST_THREAD_ID, { markdown: '', files: [TEST_FILE] })
+
+    expect(sendChatMessage).toHaveBeenCalledExactlyOnceWith({
+      roomId: TEST_ROOM_ID,
+      mediaId: 'test-media-id',
+    })
+  })
+
+  it('send nothing when upload fails', async () => {
+    const { adapter, sendChatMessage } = await setup()
+    vi.mocked(uploadMedia).mockRejectedValueOnce(new Error('test upload failure'))
+
+    const posting = adapter.postMessage(TEST_THREAD_ID, {
+      markdown: 'test message',
+      files: [TEST_FILE],
+    })
+
+    await expect(posting).rejects.toThrow('test upload failure')
+    expect(sendChatMessage).not.toHaveBeenCalled()
+  })
+
+  it('reject multiple files', async () => {
+    const { adapter, sendChatMessage } = await setup()
+
+    const posting = adapter.postMessage(TEST_THREAD_ID, {
+      markdown: 'test message',
+      files: [TEST_FILE, TEST_FILE],
+    })
+
+    await expect(posting).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
+    expect(uploadMedia).not.toHaveBeenCalled()
     expect(sendChatMessage).not.toHaveBeenCalled()
   })
 

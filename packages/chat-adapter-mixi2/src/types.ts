@@ -1,4 +1,5 @@
 import type {
+  Authenticator,
   ChatMessage,
   EventHandler,
   Mixi2Client,
@@ -44,6 +45,12 @@ type StreamConfig = {
   readonly mode: 'stream'
 }
 
+type ExistingClient = {
+  readonly client: Mixi2Client
+  /** Authenticator used by `client`, also needed to upload media */
+  readonly authenticator: Authenticator
+}
+
 type Credentials = {
   readonly clientId: string
   readonly clientSecret: string
@@ -55,14 +62,12 @@ export type WatchStream = (
 ) => Promise<void>
 
 /** Options for `Mixi2Adapter` */
-export type Mixi2AdapterOptions = BaseConfig & {
-  readonly client: Mixi2Client
-} & (WebhookConfig | (StreamConfig & { readonly watchStream: WatchStream }))
+export type Mixi2AdapterOptions = BaseConfig &
+  ExistingClient &
+  (WebhookConfig | (StreamConfig & { readonly watchStream: WatchStream }))
 
 /** Options for `createMixi2Adapter` on Cloudflare Workers, where only webhooks are available */
-export type Mixi2WebhookAdapterConfig = BaseConfig &
-  WebhookConfig &
-  ({ readonly client: Mixi2Client } | Credentials)
+export type Mixi2WebhookAdapterConfig = BaseConfig & WebhookConfig & (ExistingClient | Credentials)
 
 /** Options for `createMixi2Adapter`, taking either a client or credentials */
 export type Mixi2AdapterConfig =
