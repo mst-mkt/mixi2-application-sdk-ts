@@ -5,9 +5,10 @@ import { ChatError, ConsoleLogger, Message, NotImplementedError } from 'chat'
 
 import { Mixi2FormatConverter } from './format-converter'
 import type { Mixi2AdapterConfig, Mixi2RawMessage, Mixi2ThreadId } from './types'
-import { hasFiles, timestampToDate } from './utils'
+import { countCodePoints, hasFiles, timestampToDate } from './utils'
 
 const ADAPTER_NAME = 'mixi2'
+const MAX_MESSAGE_LENGTH = 1000
 
 type Base = Adapter<Mixi2ThreadId, Mixi2RawMessage>
 
@@ -114,6 +115,12 @@ export class Mixi2Adapter implements Base {
     const text = this.converter.renderPostable(message)
     if (text.trim() === '') {
       throw new ChatError('mixi2 cannot send a message with empty text', 'VALIDATION_ERROR')
+    }
+    if (countCodePoints(text) > MAX_MESSAGE_LENGTH) {
+      throw new ChatError(
+        `mixi2 cannot send a message longer than ${MAX_MESSAGE_LENGTH} characters`,
+        'VALIDATION_ERROR',
+      )
     }
 
     const response = await this.client.sendChatMessage({ roomId, text })

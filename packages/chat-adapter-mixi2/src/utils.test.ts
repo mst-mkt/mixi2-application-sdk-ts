@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
-import { timestampToDate } from './utils'
+import { countCodePoints, timestampToDate } from './utils'
 
 describe('timestampToDate', () => {
   afterEach(() => {
@@ -29,5 +29,23 @@ describe('timestampToDate', () => {
     const date = timestampToDate(undefined)
 
     expect(date).toEqual(new Date(1_800_000_000_000))
+  })
+})
+
+describe('countCodePoints', () => {
+  it('count surrogate pair as one', () => {
+    const text = '🧶'
+
+    const count = countCodePoints(text)
+
+    expect(count).toBe(1)
+  })
+
+  it('count joined emoji by parts', () => {
+    const text = '👨‍👩‍👧'
+
+    const count = countCodePoints(text)
+
+    expect(count).toBe(5)
   })
 })

@@ -399,6 +399,27 @@ describe('postMessage', () => {
     await expect(posting).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
     expect(sendChatMessage).not.toHaveBeenCalled()
   })
+
+  it('reject text over limit', async () => {
+    const { adapter, sendChatMessage } = await setup()
+
+    const posting = adapter.postMessage(TEST_THREAD_ID, 'a'.repeat(1001))
+
+    await expect(posting).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
+    expect(sendChatMessage).not.toHaveBeenCalled()
+  })
+
+  it('count text by code point', async () => {
+    const { adapter, sendChatMessage } = await setup()
+    sendChatMessage.mockResolvedValueOnce({
+      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+      message: TEST_MESSAGE,
+    })
+
+    await adapter.postMessage(TEST_THREAD_ID, '🧶'.repeat(1000))
+
+    expect(sendChatMessage).toHaveBeenCalledOnce()
+  })
 })
 
 describe('unsupported features', () => {

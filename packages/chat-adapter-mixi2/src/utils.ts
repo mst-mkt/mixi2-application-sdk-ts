@@ -18,3 +18,7 @@ export const hasFiles = (message: AdapterPostableMessage): boolean => {
 
   return files.length > 0 || attachments.length > 0
 }
+
+export const countCodePoints = (text: string): number => {
+  return Array.from(text).length
+}
