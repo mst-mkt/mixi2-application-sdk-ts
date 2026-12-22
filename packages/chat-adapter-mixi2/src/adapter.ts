@@ -5,7 +5,7 @@ import { ConsoleLogger, Message, NotImplementedError } from 'chat'
 
 import { Mixi2FormatConverter } from './format-converter'
 import type { Mixi2AdapterConfig, Mixi2RawMessage, Mixi2ThreadId } from './types'
-import { timestampToDate } from './utils'
+import { hasFiles, timestampToDate } from './utils'
 
 const ADAPTER_NAME = 'mixi2'
 
@@ -107,6 +107,10 @@ export class Mixi2Adapter implements Base {
 
   readonly postMessage: Base['postMessage'] = async (threadId, message) => {
     const { roomId } = this.decodeThreadId(threadId)
+    if (hasFiles(message)) {
+      throw new NotImplementedError('mixi2 adapter does not support sending files yet', 'files')
+    }
+
     const text = this.converter.renderPostable(message)
 
     const response = await this.client.sendChatMessage({ roomId, text })

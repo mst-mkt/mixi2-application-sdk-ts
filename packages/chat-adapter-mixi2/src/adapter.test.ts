@@ -369,6 +369,27 @@ describe('postMessage', () => {
     await expect(posting).rejects.toThrow('Invalid mixi2 thread ID')
     expect(sendChatMessage).not.toHaveBeenCalled()
   })
+
+  it.each([
+    [
+      'files',
+      { markdown: 'test message', files: [{ data: new Uint8Array(), filename: 'test.png' }] },
+    ],
+    [
+      'attachments',
+      {
+        markdown: 'test message',
+        attachments: [{ type: 'image' as const, url: 'https://example.com/test.png' }],
+      },
+    ],
+  ])('reject %s', async (_, message) => {
+    const { adapter, sendChatMessage } = await setup()
+
+    const posting = adapter.postMessage(TEST_THREAD_ID, message)
+
+    await expect(posting).rejects.toBeInstanceOf(NotImplementedError)
+    expect(sendChatMessage).not.toHaveBeenCalled()
+  })
 })
 
 describe('unsupported features', () => {
