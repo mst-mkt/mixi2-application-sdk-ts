@@ -5,6 +5,7 @@ import {
   createMixi2Client,
   createWebhookHandler,
   EventType,
+  MediaType,
   UserAccessLevel,
   UserVisibility,
 } from '@mst-mkt/mixi2-application-sdk-ts'
@@ -374,6 +375,76 @@ describe('parseMessage', () => {
     const parsed = adapter.parseMessage({ message })
 
     expect(parsed.text).toBe('**test** _message_')
+  })
+
+  it('convert media to attachments', async () => {
+    const { adapter } = await setup()
+    const message = {
+      ...TEST_MESSAGE,
+      mediaList: [
+        {
+          $typeName: 'social.mixi.application.model.v1.Media',
+          mediaType: MediaType.IMAGE,
+          content: {
+            case: 'image',
+            value: {
+              $typeName: 'social.mixi.application.model.v1.MediaImage',
+              largeImageUrl: 'https://example.com/test-large.png',
+              largeImageMimeType: 'image/png',
+              largeImageWidth: 1200,
+              largeImageHeight: 800,
+              smallImageUrl: 'https://example.com/test-small.png',
+              smallImageMimeType: 'image/png',
+              smallImageWidth: 300,
+              smallImageHeight: 200,
+            },
+          },
+        },
+        {
+          $typeName: 'social.mixi.application.model.v1.Media',
+          mediaType: MediaType.VIDEO,
+          content: {
+            case: 'video',
+            value: {
+              $typeName: 'social.mixi.application.model.v1.MediaVideo',
+              videoUrl: 'https://example.com/test.mp4',
+              videoMimeType: 'video/mp4',
+              videoWidth: 1920,
+              videoHeight: 1080,
+              previewImageUrl: 'https://example.com/test-preview.png',
+              previewImageMimeType: 'image/png',
+              previewImageWidth: 480,
+              previewImageHeight: 270,
+              duration: 10,
+            },
+          },
+        },
+        {
+          $typeName: 'social.mixi.application.model.v1.Media',
+          mediaType: MediaType.UNSPECIFIED,
+          content: { case: undefined },
+        },
+      ],
+    } satisfies ChatMessage
+
+    const parsed = adapter.parseMessage({ message })
+
+    expect(parsed.attachments).toEqual([
+      {
+        type: 'image',
+        url: 'https://example.com/test-large.png',
+        mimeType: 'image/png',
+        width: 1200,
+        height: 800,
+      },
+      {
+        type: 'video',
+        url: 'https://example.com/test.mp4',
+        mimeType: 'video/mp4',
+        width: 1920,
+        height: 1080,
+      },
+    ])
   })
 })
 

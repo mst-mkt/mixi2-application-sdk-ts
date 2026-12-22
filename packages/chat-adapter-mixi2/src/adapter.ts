@@ -5,7 +5,7 @@ import { ChatError, ConsoleLogger, Message, NotImplementedError } from 'chat'
 
 import { Mixi2FormatConverter } from './format-converter'
 import type { Mixi2AdapterOptions, Mixi2RawMessage, Mixi2ThreadId, WatchStream } from './types'
-import { countCodePoints, hasFiles, timestampToDate } from './utils'
+import { countCodePoints, hasFiles, mediaToAttachments, timestampToDate } from './utils'
 
 const ADAPTER_NAME = 'mixi2'
 const MAX_MESSAGE_LENGTH = 1000
@@ -123,7 +123,7 @@ export class Mixi2Adapter implements Base {
         dateSent: timestampToDate(message.createdAt),
         edited: false,
       },
-      attachments: [],
+      attachments: message.mediaList.flatMap(mediaToAttachments),
     })
   }
 
