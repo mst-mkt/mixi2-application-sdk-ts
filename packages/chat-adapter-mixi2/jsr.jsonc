@@ -1,0 +1,11 @@
+{
+  "name": "@mst-mkt/chat-adapter-mixi2",
+  "publish": {
+    "include": ["jsr.jsonc", "src/", "LICENSE", "README.md"],
+    "exclude": ["src/**/*.test.ts", "src/test/"],
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./cloudflare": "./src/cloudflare.ts",
+  },
+}
