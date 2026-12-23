@@ -28,7 +28,6 @@ type Base = Adapter<Mixi2ThreadId, Mixi2RawMessage>
 /** Chat SDK adapter for mixi2 */
 export class Mixi2Adapter implements Base {
   readonly name: string = ADAPTER_NAME
-  readonly userName: string
   readonly persistThreadHistory: boolean = true
 
   private readonly client: Mixi2Client
@@ -52,9 +51,12 @@ export class Mixi2Adapter implements Base {
       config.mode === 'stream'
         ? { mode: 'stream', watchStream: config.watchStream }
         : { mode: 'webhook', signaturePublicKey: config.signaturePublicKey }
-    this.userName = config.userName ?? 'mixi2-bot'
     this.customLogger = config.logger
     this.logger = config.logger ?? new ConsoleLogger('info', ADAPTER_NAME)
+  }
+
+  get userName(): string {
+    return this.chat?.getUserName() ?? ''
   }
 
   readonly initialize: Base['initialize'] = async (chat) => {

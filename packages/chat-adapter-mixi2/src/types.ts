@@ -27,8 +27,6 @@ export type Mixi2RawMessage = {
 type BaseConfig = {
   /** Kinds of conversation the adapter handles */
   readonly threadTypes: readonly [Mixi2ThreadType, ...Mixi2ThreadType[]]
-  /** Bot user name (defaults to `mixi2-bot`) */
-  readonly userName?: string
   /** Logger (defaults to the logger of the Chat instance) */
   readonly logger?: Logger
 }
