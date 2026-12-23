@@ -69,4 +69,17 @@ describe('verifySignature', () => {
 
     expect(result).toBe(false)
   })
+
+  it.each([
+    ['too_short', btoa('a'.repeat(63))],
+    ['too_long', btoa('a'.repeat(65))],
+    ['not_base64', '!!!'],
+  ])('invalid_malformed_%s', async (_, signature) => {
+    const keys = await generateKeyPair()
+    const body = new TextEncoder().encode('test body')
+
+    const result = await verifySignature(body, signature, '1700000000', keys.publicKeyBase64)
+
+    expect(result).toBe(false)
+  })
 })
