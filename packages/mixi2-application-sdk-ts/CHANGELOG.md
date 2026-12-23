@@ -1,5 +1,17 @@
 # @mst-mkt/mixi2-application-sdk-ts
 
+## 1.1.0
+
+### Minor Changes
+
+- [#130](https://github.com/mst-mkt/mixi2-application-sdk-ts/pull/130) [`ee366a0`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/ee366a0e31f2ec0e495fa7b1aae86bb2605a11ab) Thanks [@mst-mkt](https://github.com/mst-mkt)! - Add `@mst-mkt/mixi2-application-sdk-ts/cloudflare` entry point.
+  `createMixi2Client` from this entry works on Cloudflare Workers without a custom transport.
+
+### Patch Changes
+
+- [#124](https://github.com/mst-mkt/mixi2-application-sdk-ts/pull/124) [`f0ad42d`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/f0ad42df50d25b75b73788142249cad98a3915a6) Thanks [@mst-mkt](https://github.com/mst-mkt)! - Update dependencies.
+  Bump `@bufbuild/protobuf` to `^2.17.0` and `@connectrpc/connect`, `@connectrpc/connect-node` to `^2.4.1`.
+
 ## 1.0.1
 
 ### Patch Changes
