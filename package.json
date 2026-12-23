@@ -6,9 +6,10 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^2.0.1",
-    "@changesets/cli": "^3.2.0",
     "@types/node": "^26.6.12",
+    "jsr": "^0.16.1",
+    "tegami": "^1.6.0",
+    "tegami-jsr": "^0.1.0",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   },
