@@ -12,10 +12,10 @@ import { Mixi2FormatConverter } from './format-converter'
 import { uploadMedia } from './media'
 import type { Mixi2AdapterOptions, Mixi2RawMessage, Mixi2ThreadId, WatchStream } from './types'
 import {
-  countCodePoints,
   getAttachments,
   getFiles,
   mediaToAttachments,
+  splitText,
   streamChunkToText,
   timestampToDate,
 } from './utils'
@@ -160,28 +160,14 @@ export class Mixi2Adapter implements Base {
     }
 
     const file = files.at(0)
-    const text = this.converter.renderPostable(message)
-    const hasText = text.trim() !== ''
-    if (file === undefined && !hasText) {
-      throw new ChatError('mixi2 cannot send a message with empty text', 'VALIDATION_ERROR')
-    }
-    if (countCodePoints(text) > MAX_MESSAGE_LENGTH) {
-      throw new ChatError(
-        `mixi2 cannot send a message longer than ${MAX_MESSAGE_LENGTH} characters`,
-        'VALIDATION_ERROR',
-      )
-    }
-
-    if (file === undefined) {
-      return this.sendChatMessage(threadId, { roomId, text })
-    }
+    const textRequests = splitText(this.converter.renderPostable(message), MAX_MESSAGE_LENGTH)
+      .filter((text) => text.trim() !== '')
+      .map((text) => ({ roomId, text }))
+    if (file === undefined) return this.sendChatMessages(threadId, textRequests)
 
     const mediaId = await uploadMedia(this.client, this.authenticator, file)
-    if (hasText) {
-      await this.sendChatMessage(threadId, { roomId, text })
-    }
 
-    return this.sendChatMessage(threadId, { roomId, mediaId })
+    return this.sendChatMessages(threadId, [...textRequests, { roomId, mediaId }])
   }
 
   readonly stream: NonNullable<Base['stream']> = async (threadId, textStream) => {
@@ -255,6 +241,19 @@ export class Mixi2Adapter implements Base {
 
   private readonly logEventError: OnErrorHandler = (error) => {
     this.logger.error('mixi2 event handling failed', error)
+  }
+
+  private readonly sendChatMessages = async (
+    threadId: string,
+    requests: readonly Parameters<Mixi2Client['sendChatMessage']>[0][],
+  ): Promise<RawMessage<Mixi2RawMessage>> => {
+    const [request, ...rest] = requests
+    if (request === undefined) {
+      throw new ChatError('mixi2 cannot send a message with empty text', 'VALIDATION_ERROR')
+    }
+
+    const sent = await this.sendChatMessage(threadId, request)
+    return rest.length === 0 ? sent : this.sendChatMessages(threadId, rest)
   }
 
   private readonly sendChatMessage = async (

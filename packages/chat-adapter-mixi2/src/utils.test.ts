@@ -2,10 +2,10 @@ import type { Attachment, FileUpload, PostableMarkdown, StreamChunk } from 'chat
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import {
-  countCodePoints,
   getAttachments,
   getFiles,
   sleep,
+  splitText,
   streamChunkToText,
   timestampToDate,
   toBytes,
@@ -52,21 +52,37 @@ describe('timestampToDate', () => {
   })
 })
 
-describe('countCodePoints', () => {
-  it('count surrogate pair as one', () => {
-    const text = '🧶'
+describe('splitText', () => {
+  it('keep text within limit', () => {
+    const text = 'abcde'
 
-    const count = countCodePoints(text)
+    const texts = splitText(text, 5)
 
-    expect(count).toBe(1)
+    expect(texts).toEqual(['abcde'])
   })
 
-  it('count joined emoji by parts', () => {
-    const text = '👨‍👩‍👧'
+  it('split at last line break', () => {
+    const text = 'ab\ncd\nef'
 
-    const count = countCodePoints(text)
+    const texts = splitText(text, 7)
 
-    expect(count).toBe(5)
+    expect(texts).toEqual(['ab\ncd', 'ef'])
+  })
+
+  it('split at limit without line break', () => {
+    const text = 'abcdefg'
+
+    const texts = splitText(text, 3)
+
+    expect(texts).toEqual(['abc', 'def', 'g'])
+  })
+
+  it('count surrogate pair as one', () => {
+    const text = '🧶🧶🧶'
+
+    const texts = splitText(text, 3)
+
+    expect(texts).toEqual(['🧶🧶🧶'])
   })
 })
 

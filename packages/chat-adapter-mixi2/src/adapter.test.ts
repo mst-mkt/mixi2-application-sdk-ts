@@ -631,25 +631,25 @@ describe('postMessage', () => {
     expect(sendChatMessage).not.toHaveBeenCalled()
   })
 
-  it('reject text over limit', async () => {
+  it('split text over limit', async () => {
     const { adapter, sendChatMessage } = await setup()
+    sendChatMessage
+      .mockResolvedValueOnce({
+        $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+        message: TEST_MESSAGE,
+      })
+      .mockResolvedValueOnce({
+        $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
+        message: { ...TEST_MESSAGE, messageId: 'test-last-message-id' },
+      })
 
-    const posting = adapter.postMessage(TEST_THREAD_ID, 'a'.repeat(1001))
+    const sent = await adapter.postMessage(TEST_THREAD_ID, 'a'.repeat(1001))
 
-    await expect(posting).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
-    expect(sendChatMessage).not.toHaveBeenCalled()
-  })
-
-  it('count text by code point', async () => {
-    const { adapter, sendChatMessage } = await setup()
-    sendChatMessage.mockResolvedValueOnce({
-      $typeName: 'social.mixi.application.service.application_api.v1.SendChatMessageResponse',
-      message: TEST_MESSAGE,
-    })
-
-    await adapter.postMessage(TEST_THREAD_ID, '🧶'.repeat(1000))
-
-    expect(sendChatMessage).toHaveBeenCalledOnce()
+    expect(sendChatMessage.mock.calls).toEqual([
+      [{ roomId: TEST_ROOM_ID, text: 'a'.repeat(1000) }],
+      [{ roomId: TEST_ROOM_ID, text: 'a' }],
+    ])
+    expect(sent.id).toBe('test-last-message-id')
   })
 })
 

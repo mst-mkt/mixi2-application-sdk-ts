@@ -57,8 +57,17 @@ export const streamChunkToText = (chunk: string | StreamChunk): string => {
   return ''
 }
 
-export const countCodePoints = (text: string): number => {
-  return Array.from(text).length
+export const splitText = (text: string, limit: number): string[] => {
+  const codePoints = Array.from(text)
+  if (codePoints.length <= limit) return [text]
+
+  const head = codePoints.slice(0, limit).join('')
+  const lineBreak = head.lastIndexOf('\n')
+  const end = lineBreak > 0 ? lineBreak : head.length
+  const chunk = head.slice(0, end).trimEnd()
+  const rest = text.slice(end).trimStart()
+
+  return [chunk, ...splitText(rest, limit)]
 }
 
 export const toBytes = async (data: FileUpload['data']): Promise<Uint8Array<ArrayBuffer>> => {

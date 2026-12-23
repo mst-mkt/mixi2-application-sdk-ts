@@ -49,19 +49,19 @@ On Cloudflare Workers, import from `chat-adapter-mixi2/cloudflare` instead.
 
 ## Features
 
-| Feature          | Supported | Details                                 |
-| ---------------- | --------- | --------------------------------------- |
-| Receive messages | Yes       |                                         |
-| Post messages    | Yes       | Up to 1,000 code points                 |
-| Receive files    | Yes       | Images and videos                       |
-| Post files       | Yes       | One image or video per message          |
-| Streaming        | Yes       | Accumulates the stream, then posts once |
-| Message history  | Yes       | Cached in the state adapter             |
-| User lookup      | Yes       |                                         |
-| Edit, delete     | No        |                                         |
-| Reactions        | No        |                                         |
-| Typing indicator | No        |                                         |
-| Open DM          | No        | mixi2 applications cannot start DMs     |
+| Feature          | Supported | Details                                        |
+| ---------------- | --------- | ---------------------------------------------- |
+| Receive messages | Yes       |                                                |
+| Post messages    | Yes       | Split into messages of up to 1,000 code points |
+| Receive files    | Yes       | Images and videos                              |
+| Post files       | Yes       | One image or video per message                 |
+| Streaming        | Yes       | Accumulates the stream, then posts once        |
+| Message history  | Yes       | Cached in the state adapter                    |
+| User lookup      | Yes       |                                                |
+| Edit, delete     | No        |                                                |
+| Reactions        | No        |                                                |
+| Typing indicator | No        |                                                |
+| Open DM          | No        | mixi2 applications cannot start DMs            |
 
 ## Notes
 
