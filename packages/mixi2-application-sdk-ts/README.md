@@ -194,6 +194,7 @@ await streamWatcher.watch()
 - ドキュメント更新検知 BOT [@mixi2_docs](https://mixi.social/@mixi2_docs) ([repo](https://github.com/mst-mkt/mixi2-docs-update-bot))
 - 334 Ranker [@334_ranker](https://mixi.social/@334_ranker)
 - 怪レい日本语 [@correctjp](https://mixi.social/@correctjp)
+- Chat SDK adapter for mixi2 [chat-adapter-mixi2](https://github.com/mst-mkt/mixi2-application-sdk-ts/tree/main/packages/chat-adapter-mixi2)
 
 ## ライセンス
 
