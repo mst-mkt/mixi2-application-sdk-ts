@@ -16,4 +16,4 @@
 
 - [ ] `vp run check`
 - [ ] `vp test run`
-- [ ] 必要に応じて Changeset を追加 (`vp exec changeset`)
+- [ ] 必要に応じて changelog を追加 (`vp run tegami`)
