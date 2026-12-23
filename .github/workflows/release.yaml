@@ -20,40 +20,16 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: setup vite+
         uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version-file: .node-version
           cache: true
-      - name: create release pr or publish to npm
-        id: changesets
-        uses: changesets/action@v2.2.0
-        with:
-          commit-message: 'release version'
-          pr-title: 'release version'
-          version-script: vp run version
-          publish-script: vp run release
-    outputs:
-      published: ${{ steps.changesets.outputs.published }}
-
-  publish-jsr:
-    needs: release
-    if: needs.release.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: setup vite+
-        uses: voidzero-dev/setup-vp@v1.23.1
-        with:
-          node-version-file: .node-version
-          cache: true
-      - name: publish to jsr
-        working-directory: packages/mixi2-application-sdk-ts
-        run: vp dlx jsr publish --set-version "$(jq -r .version package.json)"
+      - name: build
+        run: vp run -F './packages/*' build
+      - name: version or publish (npm, jsr)
+        run: vp run tegami ci
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

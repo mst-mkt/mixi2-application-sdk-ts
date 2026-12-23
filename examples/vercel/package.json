@@ -1,6 +1,5 @@
 {
   "name": "mixi2-example-vercel",
-  "version": "0.0.0",
   "private": true,
   "type": "module",
   "dependencies": {

@@ -1,13 +1,11 @@
-# @mst-mkt/mixi2-application-sdk-ts
-
-## 1.0.1
+## @mst-mkt/mixi2-application-sdk-ts@1.0.1
 
 ### Patch Changes
 
 - [`18f3d04`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/18f3d047a7a9895c05f8b96aa4a1e841f3633ebb) Thanks [@mst-mkt](https://github.com/mst-mkt)! - Update dependencies.
   Bump `@bufbuild/protobuf` to `^2.16.0` and `@connectrpc/connect`, `@connectrpc/connect-node` to `^2.2.0`.
 
-## 1.0.0
+## @mst-mkt/mixi2-application-sdk-ts@1.0.0
 
 ### Major Changes
 
@@ -23,19 +21,19 @@
 
 - [`7f37378`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/7f37378f997b650b9a518f5cb739f05f4fdb3e17) Thanks [@mst-mkt](https://github.com/mst-mkt)! - update dependencies
 
-## 0.5.1
+## @mst-mkt/mixi2-application-sdk-ts@0.5.1
 
 ### Patch Changes
 
 - [`85977a7`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/85977a76f76d6926fa842b100fd85b19beb05656) Thanks [@mst-mkt](https://github.com/mst-mkt)! - Agent Skill (`skills/mixi2-application-sdk-ts/SKILL.md`) を含むリリースタグを発行し、`gh skill install mst-mkt/mixi2-application-sdk-ts` から取得できるようにする
 
-## 0.5.0
+## @mst-mkt/mixi2-application-sdk-ts@0.5.0
 
 ### Minor Changes
 
 - [#23](https://github.com/mst-mkt/mixi2-application-sdk-ts/pull/23) [`32896b2`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/32896b24ae9ce4ad3a3d66ee400720796a8a1891) Thanks [@mst-mkt](https://github.com/mst-mkt)! - api: update to 1.1.0
 
-## 0.4.0
+## @mst-mkt/mixi2-application-sdk-ts@0.4.0
 
 ### Minor Changes
 
@@ -45,19 +43,19 @@
 
 - [#13](https://github.com/mst-mkt/mixi2-application-sdk-ts/pull/13) [`49263dd`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/49263dde5ba044413bd645b11b9820d7cea3d853) Thanks [@mst-mkt](https://github.com/mst-mkt)! - npm / JSR パッケージにドキュメントを含めるように変更
 
-## 0.3.0
+## @mst-mkt/mixi2-application-sdk-ts@0.3.0
 
 ### Minor Changes
 
 - [`63f599b`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/63f599b9466f56332cf6aabed0d00489fc48a9f1) Thanks [@mst-mkt](https://github.com/mst-mkt)! - feat: カスタム Transport を指定できるように
 
-## 0.2.3
+## @mst-mkt/mixi2-application-sdk-ts@0.2.3
 
 ### Patch Changes
 
 - [`7320fb6`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/7320fb6694f425d181ca0d91ad25e5f53e1c4cb0) Thanks [@mst-mkt](https://github.com/mst-mkt)! - internal refactoring: イベント処理ロジックの共通化と型定義の整理
 
-## 0.2.2
+## @mst-mkt/mixi2-application-sdk-ts@0.2.2
 
 ### Patch Changes
 
@@ -70,7 +68,7 @@
 
 - [#7](https://github.com/mst-mkt/mixi2-application-sdk-ts/pull/7) [`c92aa1b`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/c92aa1b4e8fa12b98d3aaac1235aa246228b9172) Thanks [@mst-mkt](https://github.com/mst-mkt)! - fix: Webhook ハンドラーにリクエストボディ読み取りエラー (500) と protobuf パースエラー (400) のレスポンスを追加
 
-## 0.2.1
+## @mst-mkt/mixi2-application-sdk-ts@0.2.1
 
 ### Patch Changes
 
@@ -82,7 +80,7 @@
 
 - [#5](https://github.com/mst-mkt/mixi2-application-sdk-ts/pull/5) [`366f6f3`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/366f6f38801c03ae12cffe3725bbfaaa812ac590) Thanks [@mst-mkt](https://github.com/mst-mkt)! - JSR ドキュメントスコア改善のため、各モジュールエントリポイントに `@module` JSDoc コメントを追加
 
-## 0.2.0
+## @mst-mkt/mixi2-application-sdk-ts@0.2.0
 
 ### Minor Changes
 
@@ -96,7 +94,7 @@
 
 - [#2](https://github.com/mst-mkt/mixi2-application-sdk-ts/pull/2) [`ea2b27f`](https://github.com/mst-mkt/mixi2-application-sdk-ts/commit/ea2b27f91c4d45e02d2750be2074e6ad8b7ed198) Thanks [@mst-mkt](https://github.com/mst-mkt)! - ストリーム接続のベース URL を 正しいストリーム用 (`application-stream.mixi.social`) に修正しました。
 
-## 0.1.1
+## @mst-mkt/mixi2-application-sdk-ts@0.1.1
 
 ### Patch Changes
 

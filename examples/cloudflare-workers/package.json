@@ -1,6 +1,5 @@
 {
   "name": "mixi2-example-cloudflare-workers",
-  "version": "0.0.0",
   "private": true,
   "type": "module",
   "dependencies": {

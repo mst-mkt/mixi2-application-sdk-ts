@@ -39,7 +39,7 @@ vp run fix                                            # lint, format (fix)
 
 1. `main` ブランチから新しいブランチを作成する
 2. `vp run check` と `vp test run` が通ることを確認する
-3. 必要に応じて Changeset を追加する
+3. 必要に応じて changelog を追加する
 4. Pull Request を作成する
 
 ### CI
@@ -49,13 +49,14 @@ Pull Request では以下が自動実行されます。すべて通過する必�
 - `vp run check`: lint, format, typecheck
 - `vp test run`: test
 
-### Changeset
+### Changelog
 
-ユーザーに影響のある変更 (機能追加、バグ修正、破壊的変更など) には Changeset を追加してください。
+リリースは [Tegami](https://tegami.fuma-nama.dev) で管理しています。
+ユーザーに影響のある変更 (機能追加、バグ修正、破壊的変更など) には、以下のコマンドで changelog を追加してください。
 ユーザーに影響しない変更では不要です。
 
 ```bash
-vp exec changeset
+vp run tegami
 ```
 
 ## Issue

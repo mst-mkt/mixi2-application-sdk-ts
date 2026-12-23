@@ -17,13 +17,8 @@ export default defineConfig({
           'mixi2-example-cloudflare-workers#generate:types',
         ],
       },
-      release: {
-        command: 'changeset publish',
-        dependsOn: ['@mst-mkt/mixi2-application-sdk-ts#build'],
-        cache: false,
-      },
-      version: {
-        command: 'changeset version',
+      tegami: {
+        command: 'node tegami.ts',
         cache: false,
       },
     },
@@ -35,7 +30,7 @@ export default defineConfig({
     '*': 'vp check --fix',
   },
   fmt: {
-    ignorePatterns: ['**/dist/**', '**/src/gen/**', '.changeset/**', '**/CHANGELOG.md'],
+    ignorePatterns: ['**/dist/**', '**/src/gen/**', '.tegami/**', '**/CHANGELOG.md'],
     semi: false,
     singleQuote: true,
     sortImports: {},
