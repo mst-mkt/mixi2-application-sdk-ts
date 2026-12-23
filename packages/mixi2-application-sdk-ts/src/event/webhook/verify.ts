@@ -5,7 +5,17 @@ export const verifySignature = async (
   timestamp: string,
   publicKey: string,
 ): Promise<boolean> => {
-  const signatureBytes = base64ToUint8Array(signature)
+  const signatureBytes = (() => {
+    try {
+      return base64ToUint8Array(signature)
+    } catch {
+      return null
+    }
+  })()
+
+  // Cloudflare Workers throws on a wrong-length signature instead of returning false.
+  if (signatureBytes === null || signatureBytes.length !== 64) return false
+
   const publicKeyBytes = base64ToUint8Array(publicKey)
 
   const timestampBytes = new TextEncoder().encode(timestamp)
