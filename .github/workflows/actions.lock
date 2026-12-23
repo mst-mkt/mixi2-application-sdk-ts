@@ -8,7 +8,6 @@ workflows:
         - 'voidzero-dev/setup-vp@v1.23.1'
     '.github/workflows/release.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'changesets/action@v2.2.0'
         - 'voidzero-dev/setup-vp@v1.23.1'
     '.github/workflows/update-buf.yaml':
         - 'actions/checkout@v7.0.1'
@@ -20,11 +19,6 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'changesets/action@v2.2.0':
-        ref: 'v2.2.0'
-        commit: 'sha1-8e7ff653316c02f4d48119ea3c54515d9625d65a'
-        owner_id: 51163350
-        repo_id: 202093906
     'peter-evans/create-pull-request@v8.1.4':
         ref: 'v8.1.4'
         commit: 'sha1-197560e40247a4a511e4a792e6dbcfbcabd37b03'
