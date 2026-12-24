@@ -5,4 +5,4 @@ packages:
 
 ## Update dependencies
 
-Bump `@bufbuild/protobuf` to `^2.17.0` and `@connectrpc/connect`, `@connectrpc/connect-node` to `^2.4.1`.
+Bump `@bufbuild/protobuf` to `^2.17.0` and `@connectrpc/connect`, `@connectrpc/connect-node` to `^2.4.2`.
