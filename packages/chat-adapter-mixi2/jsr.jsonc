@@ -1,6 +1,6 @@
 {
   "name": "@mst-mkt/chat-adapter-mixi2",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "publish": {
     "include": ["jsr.jsonc", "src/", "LICENSE", "README.md"],
     "exclude": ["src/**/*.test.ts", "src/test/"],
