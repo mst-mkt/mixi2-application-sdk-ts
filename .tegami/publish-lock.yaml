@@ -1,0 +1,46 @@
+core:changelogs:
+  - content: "---\npackages:\n  group:chat-adapter-mixi2:\n    type: minor\n---\n\n## Initial release\n\n[Chat SDK](https://chat-sdk.dev) adapter for mixi2.\n"
+    filename: chat-adapter-mixi2.md
+    v: 0.0.0
+  - content: "---\npackages:\n  group:mixi2-application-sdk-ts:\n    type: minor\n---\n\n## Add `@mst-mkt/mixi2-application-sdk-ts/cloudflare` entry point\n\n`createMixi2Client` from this entry works on Cloudflare Workers without a custom transport.\n"
+    filename: cloudflare-client.md
+    v: 0.0.0
+  - content: "---\npackages:\n  group:mixi2-application-sdk-ts:\n    type: patch\n---\n\n## Update dependencies\n\nBump `@bufbuild/protobuf` to `^2.17.0` and `@connectrpc/connect`, `@connectrpc/connect-node` to `^2.4.2`.\n"
+    filename: update-dependencies.md
+    v: 0.0.0
+  - content: "---\npackages:\n  group:mixi2-application-sdk-ts:\n    type: patch\n---\n\n## Return `401` for malformed webhook signatures\n\n`createWebhookHandler` returned `500` when the signature was not valid Base64.\nOn Cloudflare Workers, it also did so when the signature was not 64 bytes long.\n"
+    filename: webhook-invalid-signature.md
+    v: 0.0.0
+core:packages:
+  - id: npm:mixi2-application-sdk-ts-workspace
+    updated: false
+  - id: npm:mixi2-example-vercel
+    updated: false
+  - changelogIds:
+      - chat-adapter-mixi2.md
+    id: npm:chat-adapter-mixi2
+    updated: true
+  - id: npm:mixi2-example-cloudflare-workers
+    updated: false
+  - changelogIds:
+      - cloudflare-client.md
+      - update-dependencies.md
+      - webhook-invalid-signature.md
+    id: npm:@mst-mkt/mixi2-application-sdk-ts
+    updated: true
+  - changelogIds:
+      - chat-adapter-mixi2.md
+    id: jsr:@mst-mkt/chat-adapter-mixi2
+    updated: true
+  - changelogIds:
+      - cloudflare-client.md
+      - update-dependencies.md
+      - webhook-invalid-signature.md
+    id: jsr:@mst-mkt/mixi2-application-sdk-ts
+    updated: true
+npm:packages:
+  - id: npm:mixi2-application-sdk-ts-workspace
+  - id: npm:mixi2-example-vercel
+  - id: npm:chat-adapter-mixi2
+  - id: npm:mixi2-example-cloudflare-workers
+  - id: npm:@mst-mkt/mixi2-application-sdk-ts

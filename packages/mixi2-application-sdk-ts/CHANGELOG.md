@@ -1,3 +1,18 @@
+## @mst-mkt/mixi2-application-sdk-ts@1.1.0
+
+### Add `@mst-mkt/mixi2-application-sdk-ts/cloudflare` entry point
+
+`createMixi2Client` from this entry works on Cloudflare Workers without a custom transport.
+
+### Update dependencies
+
+Bump `@bufbuild/protobuf` to `^2.17.0` and `@connectrpc/connect`, `@connectrpc/connect-node` to `^2.4.2`.
+
+### Return `401` for malformed webhook signatures
+
+`createWebhookHandler` returned `500` when the signature was not valid Base64.
+On Cloudflare Workers, it also did so when the signature was not 64 bytes long.
+
 ## @mst-mkt/mixi2-application-sdk-ts@1.0.1
 
 ### Patch Changes
