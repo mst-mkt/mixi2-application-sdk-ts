@@ -1,0 +1,4 @@
+{
+  "workspace": ["./packages/mixi2-application-sdk-ts", "./packages/chat-adapter-mixi2"],
+  "nodeModulesDir": "none"
+}
