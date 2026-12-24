@@ -5,9 +5,8 @@
     "include": ["jsr.jsonc", "src/", "LICENSE", "README.md"],
     "exclude": ["src/**/*.test.ts", "src/test/"],
   },
-  "nodeModulesDir": "none",
   "imports": {
-    "@mst-mkt/mixi2-application-sdk-ts": "jsr:@mst-mkt/mixi2-application-sdk-ts@^1.0.1",
+    "@mst-mkt/mixi2-application-sdk-ts": "jsr:@mst-mkt/mixi2-application-sdk-ts@^1.1.0",
   },
   "exports": {
     ".": "./src/index.ts",
