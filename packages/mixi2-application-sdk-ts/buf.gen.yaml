@@ -5,6 +5,7 @@ plugins:
     out: src/gen
     opt:
       - target=ts
+      - json_types=true
 inputs:
   - git_repo: https://github.com/mixigroup/mixi2-api.git
     subdir: proto
