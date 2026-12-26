@@ -35,6 +35,7 @@
     }
   },
   "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
     "@mst-mkt/mixi2-application-sdk-ts": "workspace:^"
   },
   "devDependencies": {
