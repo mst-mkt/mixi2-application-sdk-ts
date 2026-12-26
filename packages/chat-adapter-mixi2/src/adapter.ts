@@ -1,10 +1,16 @@
+import { fromJson, toJson } from '@bufbuild/protobuf'
 import type {
   Authenticator,
   EventHandler,
   Mixi2Client,
   OnErrorHandler,
 } from '@mst-mkt/mixi2-application-sdk-ts'
-import { createEventHandler, createWebhookHandler } from '@mst-mkt/mixi2-application-sdk-ts'
+import {
+  ChatMessageSchema,
+  createEventHandler,
+  createWebhookHandler,
+  UserSchema,
+} from '@mst-mkt/mixi2-application-sdk-ts'
 import type { Adapter, ChatInstance, Logger, RawMessage, WebhookOptions } from 'chat'
 import { ChatError, ConsoleLogger, Message, NotImplementedError } from 'chat'
 
@@ -122,7 +128,8 @@ export class Mixi2Adapter implements Base {
   }
 
   readonly parseMessage: Base['parseMessage'] = (raw) => {
-    const { message, issuer } = raw
+    const message = fromJson(ChatMessageSchema, raw.message)
+    const issuer = raw.issuer === undefined ? undefined : fromJson(UserSchema, raw.issuer)
     const { text, formatted } = this.converter.parseIncoming(message.text)
 
     return new Message({
@@ -233,7 +240,10 @@ export class Mixi2Adapter implements Base {
       chatMessageReceived: ({ message, issuer }) => {
         if (message === undefined) return
 
-        const parsed = this.parseMessage({ message, issuer })
+        const parsed = this.parseMessage({
+          message: toJson(ChatMessageSchema, message),
+          issuer: issuer === undefined ? undefined : toJson(UserSchema, issuer),
+        })
         chat.processMessage(this, parsed.threadId, parsed, options).catch(() => undefined)
       },
     })
@@ -265,6 +275,6 @@ export class Mixi2Adapter implements Base {
       throw new Error('mixi2 API returned no message for SendChatMessage')
     }
 
-    return { id: message.messageId, threadId, raw: { message } }
+    return { id: message.messageId, threadId, raw: { message: toJson(ChatMessageSchema, message) } }
   }
 }

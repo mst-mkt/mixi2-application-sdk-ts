@@ -1,10 +1,10 @@
 import type {
   Authenticator,
-  ChatMessage,
+  ChatMessageJson,
   EventHandler,
   Mixi2Client,
   OnErrorHandler,
-  User,
+  UserJson,
 } from '@mst-mkt/mixi2-application-sdk-ts'
 import type { Logger } from 'chat'
 
@@ -19,9 +19,9 @@ export type Mixi2ThreadId = {
 
 /** Raw mixi2 payload carried by Chat SDK messages */
 export type Mixi2RawMessage = {
-  readonly message: ChatMessage
+  readonly message: ChatMessageJson
   /** Sender of the message. Only present for received messages */
-  readonly issuer?: User | undefined
+  readonly issuer?: UserJson | undefined
 }
 
 type BaseConfig = {

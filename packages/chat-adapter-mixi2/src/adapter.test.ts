@@ -1,21 +1,24 @@
+import { toJson } from '@bufbuild/protobuf'
 import { createMemoryState } from '@chat-adapter/state-memory'
 import type { ChatMessage, EventHandler, User } from '@mst-mkt/mixi2-application-sdk-ts'
 import {
+  ChatMessageSchema,
   createAuthenticator,
   createMixi2Client,
   createWebhookHandler,
   EventType,
   MediaType,
   UserAccessLevel,
+  UserSchema,
   UserVisibility,
 } from '@mst-mkt/mixi2-application-sdk-ts'
 import type { AdapterPostableMessage, FileUpload, Logger, StreamChunk } from 'chat'
-import { Chat, NotImplementedError } from 'chat'
+import { Chat, Message, NotImplementedError } from 'chat'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { Mixi2Adapter } from './adapter'
 import { uploadMedia } from './media'
-import type { WatchStream } from './types'
+import type { Mixi2RawMessage, WatchStream } from './types'
 
 type Event = Parameters<EventHandler['handle']>[0]
 
@@ -54,6 +57,11 @@ const TEST_USER = {
   visibility: UserVisibility.VISIBLE,
   accessLevel: UserAccessLevel.PUBLIC,
 } satisfies User
+
+const TEST_RAW_MESSAGE = {
+  message: toJson(ChatMessageSchema, TEST_MESSAGE),
+  issuer: toJson(UserSchema, TEST_USER),
+} satisfies Mixi2RawMessage
 
 const TEST_FILE = {
   data: new Uint8Array([1, 2, 3]),
@@ -365,13 +373,13 @@ describe('parseMessage', () => {
   it('convert chat message', async () => {
     const { adapter } = await setup()
 
-    const parsed = adapter.parseMessage({ message: TEST_MESSAGE, issuer: TEST_USER })
+    const parsed = adapter.parseMessage(TEST_RAW_MESSAGE)
 
     expect(parsed).toMatchObject({
       id: 'test-message-id',
       threadId: TEST_THREAD_ID,
       text: 'test message',
-      raw: { message: TEST_MESSAGE, issuer: TEST_USER },
+      raw: TEST_RAW_MESSAGE,
       author: {
         userId: 'test-user-id',
         userName: 'test-user-name',
@@ -384,10 +392,23 @@ describe('parseMessage', () => {
     })
   })
 
+  it('keep raw serializable to json', async () => {
+    const { adapter } = await setup()
+
+    const parsed = adapter.parseMessage(TEST_RAW_MESSAGE)
+    const restored = Message.fromJSON<Mixi2RawMessage>(JSON.parse(JSON.stringify(parsed.toJSON())))
+
+    expect(restored.raw).toEqual(parsed.raw)
+    expect(adapter.parseMessage(restored.raw)).toMatchObject({
+      id: 'test-message-id',
+      metadata: { dateSent: new Date(1_700_000_000_000) },
+    })
+  })
+
   it('fallback without issuer', async () => {
     const { adapter } = await setup()
 
-    const parsed = adapter.parseMessage({ message: TEST_MESSAGE })
+    const parsed = adapter.parseMessage({ message: TEST_RAW_MESSAGE.message })
 
     expect(parsed.author).toMatchObject({ userName: 'test-user-id', fullName: '' })
   })
@@ -396,7 +417,7 @@ describe('parseMessage', () => {
     const { adapter } = await setup()
     const message = { ...TEST_MESSAGE, text: '**test** _message_' } satisfies ChatMessage
 
-    const parsed = adapter.parseMessage({ message })
+    const parsed = adapter.parseMessage({ message: toJson(ChatMessageSchema, message) })
 
     expect(parsed.text).toBe('**test** _message_')
   })
@@ -451,7 +472,7 @@ describe('parseMessage', () => {
       ],
     } satisfies ChatMessage
 
-    const parsed = adapter.parseMessage({ message })
+    const parsed = adapter.parseMessage({ message: toJson(ChatMessageSchema, message) })
 
     expect(parsed.attachments).toEqual([
       {
@@ -500,7 +521,7 @@ describe('postMessage', () => {
     expect(result).toEqual({
       id: 'test-message-id',
       threadId: TEST_THREAD_ID,
-      raw: { message: TEST_MESSAGE },
+      raw: { message: TEST_RAW_MESSAGE.message },
     })
   })
 
