@@ -1,6 +1,6 @@
 {
   "name": "@mst-mkt/mixi2-application-sdk-ts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publish": {
     "include": ["jsr.json", "src/", "docs/", "assets/", "LICENSE", "README.md"]
   },

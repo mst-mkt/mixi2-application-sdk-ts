@@ -1,6 +1,6 @@
 {
   "name": "chat-adapter-mixi2",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "mixi2 adapter for Chat SDK",
   "keywords": [
     "chat-adapter",
