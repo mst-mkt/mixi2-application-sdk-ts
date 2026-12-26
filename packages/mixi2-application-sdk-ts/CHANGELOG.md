@@ -1,3 +1,17 @@
+## @mst-mkt/mixi2-application-sdk-ts@1.2.0
+
+### Export message schemas and JSON types
+
+Each exported message and enum now comes with its schema (`ChatMessageSchema`) and its JSON type (`ChatMessageJson`).
+Pass them to `toJson` from `@bufbuild/protobuf` to convert a message into a JSON-safe value.
+
+```ts
+import { toJson } from '@bufbuild/protobuf'
+import { ChatMessageSchema, type ChatMessageJson } from '@mst-mkt/mixi2-application-sdk-ts'
+
+const json: ChatMessageJson = toJson(ChatMessageSchema, message)
+```
+
 ## @mst-mkt/mixi2-application-sdk-ts@1.1.0
 
 ### Add `@mst-mkt/mixi2-application-sdk-ts/cloudflare` entry point
