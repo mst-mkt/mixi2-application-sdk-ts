@@ -234,6 +234,9 @@ importers:
 
   packages/chat-adapter-mixi2:
     dependencies:
+      '@bufbuild/protobuf':
+        specifier: ^2.17.0
+        version: 2.17.0
       '@mst-mkt/mixi2-application-sdk-ts':
         specifier: workspace:^
         version: link:../mixi2-application-sdk-ts
