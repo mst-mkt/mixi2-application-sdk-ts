@@ -76,7 +76,7 @@ jobs:
 
       - name: setup vite+
         if: steps.check.outputs.skip != 'true'
-        uses: voidzero-dev/setup-vp@v1.23.1
+        uses: voidzero-dev/setup-vp@v1.23.2
         with:
           node-version-file: .node-version
           cache: true
