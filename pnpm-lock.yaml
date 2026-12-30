@@ -185,11 +185,11 @@ importers:
         specifier: ^0.16.1
         version: 0.16.1
       tegami:
-        specifier: ^1.6.0
-        version: 1.6.0
+        specifier: ^1.7.0
+        version: 1.7.0
       tegami-jsr:
-        specifier: ^0.1.0
-        version: 0.1.0(tegami@1.6.0)
+        specifier: ^0.2.0
+        version: 0.2.0(tegami@1.7.0)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -1927,14 +1927,14 @@ packages:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
     engines: {node: '>=18'}
 
-  tegami-jsr@0.1.0:
-    resolution: {integrity: sha512-8UzlK4YwCYqSovxgAPmDoHIcxukTDjCspfkEU50gRVVwCd7GSKI6TTNXuDqnn/TnpDCeqCOSKNNV0ibQFiy2kA==}
+  tegami-jsr@0.2.0:
+    resolution: {integrity: sha512-7GYRp52sqVKhEUJjvRMOZyXcIhm3l6+HzWbL0t5SG3C7zgAjblrMb58MESgEsqa4zQvOvAlmC6g5ZMEHeMh4BQ==}
     engines: {node: '>=24'}
     peerDependencies:
-      tegami: ^1.3.0
+      tegami: ^1.7.0
 
-  tegami@1.6.0:
-    resolution: {integrity: sha512-1KhfxIbNeFTpxl66dbmc63NvnsZxoMuhHqCODRTpP7LADCEkR9GtR30M/DmZsdYBaMwJt43MCNKhc4gI24VtLw==}
+  tegami@1.7.0:
+    resolution: {integrity: sha512-bXLKB1TFGLa3rQzfMXFqToYcv24ky1qVjIwFdNKn6Aqqt3SBudJsezj9tZvqaXnXIursPjC1CRLBcT2o5bkHmA==}
 
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
@@ -3805,16 +3805,16 @@ snapshots:
 
   supports-color@10.2.2: {}
 
-  tegami-jsr@0.1.0(tegami@1.6.0):
+  tegami-jsr@0.2.0(tegami@1.7.0):
     dependencies:
       '@clack/prompts': 1.9.0
       semver: 7.8.5
-      tegami: 1.6.0
+      tegami: 1.7.0
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
-  tegami@1.6.0:
+  tegami@1.7.0:
     dependencies:
       '@clack/prompts': 1.9.0
       '@rainbowatcher/toml-edit-js': 0.6.5
